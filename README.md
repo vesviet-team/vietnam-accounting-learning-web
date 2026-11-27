@@ -17,10 +17,12 @@ Nền tảng học tập và thực hành kế toán doanh nghiệp Việt Nam t
 
 ## 2. Chế Độ Kế Toán & Nghiệp Vụ Hỗ Trợ
 
-- **Thông tư 200/2014/TT-BTC** (156 tài khoản — bổ sung đầy đủ TK cấp 2 như `2147`, `2292`).
-- **Thông tư 133/2016/TT-BTC** (57 tài khoản DNNVV + rào chắn chặn 13 tài khoản cấm `621, 622, 623, 627, 641, 521, 413, 157, 212, 213, 113, 243, 347` kèm gợi ý thay thế).
-- **Thông tư 99/2025/TT-BTC** & **Thông tư 58/2026/TT-BTC** (đón đầu chuẩn mực mới và chế độ doanh nghiệp siêu nhỏ).
-- **Chính sách thuế & VAS**: Cấm LIFO theo VAS 02, bóc tách chi phí vượt định mức sang TK 632 & Chỉ tiêu B4 (`03/TNDN`), kiểm tra ngưỡng thanh toán không dùng tiền mặt, rủi ro MST trạng thái `03`/`04`, thuế sàn TMĐT và khấu trừ R&D.
+- **Thông tư 99/2025/TT-BTC** (`161` mục / `71` tài khoản cấp 1 — hiệu lực `01/01/2026`, thay thế Thông tư 200; bổ sung `215`, `2295`, `2414`, `332`, `82112` và loại bỏ `142`, `144`, `223`).
+- **Thông tư 58/2026/TT-BTC** (`14` mục đối chiếu chuyển đổi + `11` mẫu sổ đơn giản hóa `S1–S4d-DNSN`, BCTC rút gọn `B01-DNSN`/`B02-DNSN` và miễn BCTC cho hộ/DN nộp thuế theo `%` doanh thu).
+- **Thông tư 200/2014/TT-BTC** (`156` tài khoản — dùng đối chiếu lịch sử) & **Thông tư 133/2016/TT-BTC** (`57` tài khoản DNNVV + rào chắn chặn `13` tài khoản cấm kèm gợi ý thay thế).
+- **Phòng Công Cụ Thuế 2026–2027 (6 công cụ)**: Thuế TMĐT (`NĐ 117/2025` & `NĐ 141/2026`), Khấu trừ R&D 200%/150% (`Luật 67/2025` & `NĐ 320/2025` trên chỉ tiêu giảm `B11/B12/B12a` có trần không gây lỗ), Lương Gross→Net & TNCN 5 bậc (`Luật 109/2025`, `NQ 110/2025` & mức tham chiếu BHXH `NĐ 161/2026`), Thuế TNDN phân bậc `15%/17%/20%` & giảm `30%` (`NĐ 398/2026`), Kiểm tra GTGT `8% → 10%` mốc 2027 (`NĐ 174/2025`), và Thuế Nhà thầu FCT (`TT 89/2026`).
+- **Sư phạm & Bảo mật Dữ liệu**: Chẩn đoán đầu vào ZPD (mở khóa nhanh có kiểm soát điều kiện tiên quyết), hàng đợi ôn tập ngắt quãng SM-2 (`1/3/7/14/30` ngày), 3 tình huống kiểm toán ngược Capstone DOK 4 (barem `25/50/25`), và đồng thuận bảo vệ dữ liệu cá nhân theo **Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP**.
+- **Chính sách thuế & VAS**: Cấm LIFO theo VAS 02, bóc tách chi phí vượt định mức sang TK 632, kiểm tra ngưỡng không dùng tiền mặt theo ngày (`≥ 5 triệu` từ `01/07/2025` theo Luật GTGT `48/2024`; `≥ 20 triệu` lịch sử), và rủi ro MST `03`/`04` theo `NĐ 254/2026`.
 
 ---
 

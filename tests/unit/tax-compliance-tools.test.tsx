@@ -92,8 +92,9 @@ describe('TAX COMPLIANCE TOOLS UI WRAPPER', () => {
     expect(screen.getByTestId('ecom-variance-percent')).toHaveTextContent('10.0%');
     const recon = screen.getByTestId('ecom-reconciliation');
     expect(recon).toHaveTextContent(/LỆCH/);
-    // Nhãn ngưỡng tham khảo: PHẢI ghi rõ chưa có statutoryBasis (TODO verify của engine)
-    expect(recon).toHaveTextContent(/ngưỡng tham khảo, chưa có statutoryBasis/);
+    // Nhãn ngưỡng tham khảo nội bộ: sạch, KHÔNG rò rỉ TODO ra UI
+    expect(recon).toHaveTextContent(/tham số kiểm soát trọng yếu nội bộ/i);
+    expect(recon.textContent).not.toMatch(/TODO/i);
 
     // Invariant: UI variance khớp engine
     const engineRecon = reconcileSellerWithPlatform(1_100_000_000, 1_000_000_000);
@@ -114,8 +115,8 @@ describe('TAX COMPLIANCE TOOLS UI WRAPPER', () => {
     expect(screen.getByTestId('rd-additional-deduction')).toHaveTextContent('5.000.000.000');
     // Thuế TNDN tiết kiệm = 5 tỷ x 20% = 1 tỷ
     expect(screen.getByTestId('rd-cit-saved')).toHaveTextContent('1.000.000.000');
-    // Tham chiếu Chỉ tiêu B4 (khớp module-08 c24-6)
-    expect(screen.getByTestId('rd-b4-reference')).toHaveTextContent(/Chỉ tiêu B4/);
+    // Tham chiếu Chỉ tiêu Điều chỉnh giảm B11/B12/B12a trên 03/TNDN (khớp module-08 c24-6)
+    expect(screen.getByTestId('rd-b4-reference')).toHaveTextContent(/B11\/B12\/B12a/);
     expect(screen.getByTestId('rd-b4-reference')).toHaveTextContent(/module-08, bài c24-6/);
     expect(screen.getByTestId('rd-basis-law67')).toHaveTextContent(/67\/2025\/QH15/);
     expect(screen.getByTestId('rd-basis-law67')).toHaveTextContent(/320\/2025\/NĐ-CP/);
@@ -125,6 +126,7 @@ describe('TAX COMPLIANCE TOOLS UI WRAPPER', () => {
       { id: 'x', descriptionVi: '', amount: 5_000_000_000, projectStatus: 'MOST_APPROVED' },
     ]);
     expect(engine.totalAdditionalDeduction).toBe(5_000_000_000);
+    expect(engine.citDecreaseAdjustment).toBe(5_000_000_000);
     expect(engine.citAdjustmentB4).toBe(-5_000_000_000);
   });
 

@@ -120,10 +120,10 @@ export const VoucherCard: FC<VoucherCardProps> = ({ voucher }) => {
             <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center space-x-1.5">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
-                <span>Rủi ro thanh toán &gt;= 20 triệu VNĐ</span>
+                <span>Rủi ro thanh toán &ge; 5 triệu VNĐ</span>
               </div>
               <p className="text-slate-500 dark:text-slate-400 leading-relaxed text-[11px]">
-                Hóa đơn từ 20 triệu đồng (đã có VAT) bắt buộc phải thanh toán bằng UNC chuyển khoản ngân hàng theo Thông tư 69/2025/TT-BTC (thay thế Thông tư 219/2013/TT-BTC) và Thông tư 20/2026/TT-BTC (thay thế Thông tư 78/2014/TT-BTC và Thông tư 96/2015/TT-BTC). Thanh toán tiền mặt sẽ bị loại trừ toàn bộ thuế GTGT và chi phí hợp lý.
+                Từ 01/07/2025 (Luật Thuế GTGT 48/2024/QH15, NĐ 181/2025, TT 69/2025) và kỳ TNDN 2025+ (Luật TNDN 67/2025, NĐ 320/2025, TT 20/2026), hóa đơn từ 5 triệu đồng trở lên (đã có VAT; trước 01/07/2025 là 20 triệu) bắt buộc phải thanh toán không dùng tiền mặt để được khấu trừ thuế GTGT và tính chi phí được trừ.
               </p>
             </div>
           </div>

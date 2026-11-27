@@ -83,10 +83,10 @@ export const MODULE_5_LESSONS: DailyLesson[] = [
       },
       {
         id: 'c14-3',
-        titleVi: 'Mức Trần Đóng Bảo Hiểm Xã Hội & Bảo Hiểm Thất Nghiệp',
-        summaryVi: 'Mức trần đóng BHXH/BHYT bằng 20 lần mức lương cơ sở; mức trần BHTN bằng 20 lần mức lương tối thiểu vùng.',
-        contentVi: 'Tiền lương tháng đóng BHXH không phải là vô hạn. Pháp luật quy định mức lương đóng tối đa: (1) Với BHXH, BHYT: Tối đa bằng 20 lần mức lương cơ sở; (2) Với BHTN: Tối đa bằng 20 lần mức lương tối thiểu vùng. Nếu người lao động có mức lương ký hợp đồng 60 triệu đồng, phần vượt trên mức trần tối đa sẽ không phải trích đóng bảo hiểm.',
-        keyTakeawayVi: 'Người có thu nhập cao được khống chế mức trần đóng bảo hiểm, phần thu nhập vượt trần chỉ chịu thuế TNCN.',
+        titleVi: 'Mức Trần Đóng Bảo Hiểm Xã Hội (Mức Tham Chiếu) & Bảo Hiểm Thất Nghiệp',
+        summaryVi: 'Theo Luật BHXH 41/2024/QH15 & NĐ 161/2026/NĐ-CP, trần đóng BHXH/BHYT bằng 20 lần mức tham chiếu (2,34tr H1/2026 -> 2,53tr từ 01/07/2026); trần BHTN bằng 20 lần lương tối thiểu vùng.',
+        contentVi: 'Tiền lương tháng đóng BHXH không phải là vô hạn. Theo Luật Bảo hiểm xã hội số 41/2024/QH15 (hiệu lực từ 01/07/2025), khái niệm "mức lương cơ sở" được thay thế bằng "mức tham chiếu": (1) Với BHXH, BHYT: Tối đa bằng 20 lần mức tham chiếu — giai đoạn 01/01/2026–30/06/2026 mức tham chiếu là 2.340.000đ (trần 46.800.000đ/tháng); từ 01/07/2026 theo NĐ 161/2026/NĐ-CP mức tham chiếu tăng lên 2.530.000đ (trần 50.600.000đ/tháng); (2) Với BHTN: Tối đa bằng 20 lần mức lương tối thiểu vùng. Nếu người lao động có lương ký hợp đồng vượt trần, phần vượt trần không phải trích đóng bảo hiểm.',
+        keyTakeawayVi: 'Luật BHXH 41/2024 dùng "mức tham chiếu" thay lương cơ sở (2,53tr từ 01/07/2026 -> trần BHXH/BHYT 50,6tr); phần thu nhập vượt trần chỉ tính thuế TNCN.',
       },
     ],
   },
@@ -100,9 +100,9 @@ export const MODULE_5_LESSONS: DailyLesson[] = [
     concepts: [
       {
         id: 'c15-1',
-        titleVi: 'Công Thức Tính Lương Gross Sang Net & Các Khoản Giảm Trừ',
-        summaryVi: 'Lương Net = Lương Gross - Bảo hiểm bắt buộc (10.5%) - Thuế TNCN (nếu có).',
-        contentVi: 'Thu nhập chịu thuế = Tổng thu nhập trừ các khoản phụ cấp miễn thuế (ăn trưa trong định mức, đồng phục, phụ cấp điện thoại theo quy chế). Thu nhập tính thuế = Thu nhập chịu thuế trừ các khoản giảm trừ (Bảo hiểm 10.5%, Giảm trừ bản thân 15,5 triệu/tháng, Giảm trừ người phụ thuộc 6,2 triệu/người/tháng, đóng góp từ thiện) — theo Nghị quyết 110/2025/UBTVQH15, hiệu lực 2026-01-01, áp dụng từ kỳ tính thuế 2026 (trước kỳ 2026: 11 triệu/tháng và 4,4 triệu/người/tháng theo Luật 04/2007/QH12 sửa đổi bởi Luật 71/2014/QH13; thủ tục kê khai theo Luật Thuế TNCN 109/2025/QH15 và NĐ 253/2026/NĐ-CP). Áp dụng Biểu thuế lũy tiến từng phần (từ 5% đến 35%) để tính thuế TNCN.',
+        titleVi: 'Công Thức Tính Lương Gross Sang Net, Giảm Trừ & Biểu Thuế TNCN 5 Bậc (2026)',
+        summaryVi: 'Lương Net = Lương Gross - Bảo hiểm bắt buộc (10.5%) - Thuế TNCN theo biểu lũy tiến 5 bậc (Luật 109/2025/QH15).',
+        contentVi: 'Thu nhập chịu thuế = Tổng thu nhập trừ các khoản phụ cấp miễn thuế (ăn trưa, đồng phục theo quy chế). Thu nhập tính thuế = Thu nhập chịu thuế trừ các khoản giảm trừ (Bảo hiểm 10.5% theo Luật BHXH 41/2024, Giảm trừ bản thân 15,5 triệu/tháng, Giảm trừ người phụ thuộc 6,2 triệu/người/tháng theo NQ 110/2025/UBTVQH15 áp dụng cả năm 2026; trước kỳ 2026 là 11 triệu và 4,4 triệu/người). Luật Thuế TNCN số 109/2025/QH15 (kèm NĐ 253/2026 & TT 87/2026) rút gọn biểu lũy tiến còn 5 bậc tháng: Bậc 1 (≤ 10tr: 5%), Bậc 2 (trên 10–30tr: 10%), Bậc 3 (trên 30–60tr: 20%), Bậc 4 (trên 60–100tr: 30%), Bậc 5 (trên 100tr: 35%).',
         keyTakeawayVi: 'Lương Net là số tiền thực tế đổ vào tài khoản ATM của người lao động sau khi trừ bảo hiểm và thuế TNCN.',
       },
       {

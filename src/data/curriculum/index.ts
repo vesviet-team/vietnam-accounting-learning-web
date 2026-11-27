@@ -39,7 +39,7 @@ export const MODULE_METADATA: ModuleMetadata[] = [
   {
     moduleNumber: 3,
     titleVi: 'Mua Hàng, Tồn Kho & Quy Tắc Thanh Toán Không Tiền Mặt',
-    subtitleVi: 'Kế toán công nợ 331, luật thanh toán >= 20M VND và đối soát 3 bên',
+    subtitleVi: 'Kế toán công nợ 331, ngưỡng không dùng tiền mặt >= 5M VND và đối soát 3 bên',
     days: [7, 8, 9],
     milestoneDay: 9,
     colorClass: 'amber',

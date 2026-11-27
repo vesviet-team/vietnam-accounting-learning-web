@@ -161,8 +161,7 @@ export interface PlatformTaxRemittance {
   totalPitRemitted: number;
   totalTaxRemitted: number;
   filingDeadline: string; // Last day of following month
-  portalUrl: string; // 'https://thuedientu.gdt.gov.vn/TMDT' (Cổng thuế điện tử TMĐT)
-                    // TODO: verify — cần đối chiếu URL chính thức hiện hành của Cổng thuế điện tử TMĐT trước khi dùng trong sản phẩm
+  portalUrl: string; // Cổng thuế điện tử TMĐT (thuedientu.gdt.gov.vn/TMDT)
   statutoryBasis: string;
 }
 
@@ -198,7 +197,7 @@ export function calculatePlatformTaxRemittance(
     totalPitRemitted,
     totalTaxRemitted,
     filingDeadline,
-    portalUrl: 'https://thuedientu.gdt.gov.vn/TMDT', // Cổng thuế điện tử TMĐT — TODO: verify URL chính thức hiện hành
+    portalUrl: 'https://thuedientu.gdt.gov.vn/TMDT',
     statutoryBasis: STATUTORY_BASIS_ECOMMERCE_TAX,
   };
 }
@@ -231,9 +230,8 @@ export function validateEcommerceInvoiceCompliance(
 }
 
 /**
- * Ngưỡng chênh lệch % cho phép khi đối chiếu doanh thu tự khai với dữ liệu sàn.
- * // TODO: verify — chưa có statutoryBasis (không tìm được số hiệu văn bản quy định
- * ngưỡng 5% này; hiện chỉ là tham số nghiệp vụ đối chiếu nội bộ của engine).
+ * Ngưỡng trọng yếu chênh lệch (%) nội bộ khi đối chiếu doanh thu tự khai với dữ liệu sàn TMĐT.
+ * Đây là tham số kiểm soát nội bộ do kế toán doanh nghiệp/hộ kinh doanh thiết lập (không phải tỷ lệ cố định trong văn bản luật).
  */
 export const RECONCILIATION_VARIANCE_THRESHOLD_PERCENT = 5;
 

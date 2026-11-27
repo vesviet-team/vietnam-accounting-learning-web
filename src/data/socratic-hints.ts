@@ -323,6 +323,225 @@ export const SCENARIO_HINTS: Record<string, ScenarioHints> = {
       },
     ],
   },
+  'scen-tt99-215': {
+    scenarioId: 'scen-tt99-215',
+    scenarioTitle: 'Mua gia súc sinh sản ghi nhận Tài sản sinh học (TT 99/2025)',
+    hints: [
+      {
+        level: 1,
+        title: 'Nấc 1: Định vị Nhóm Tài Khoản Liên Quan',
+        content:
+          'Xác định tài khoản tài sản dài hạn mới bổ sung trong Thông tư 99/2025 để phản ánh cây trồng/vật nuôi cho sản phẩm và tài khoản tiền gửi ngân hàng.',
+        suggestedAccountGroups: [
+          'Nhóm TK 215 - Tài sản sinh học (Loại 2: Tài sản dài hạn mới của TT 99/2025)',
+          'Nhóm TK 112 - Tiền gửi không kỳ hạn (TK 1121: Tiền Việt Nam)',
+        ],
+      },
+      {
+        level: 2,
+        title: 'Nấc 2: Câu Hỏi Tư Duy Bản Chất Biến Động',
+        content:
+          'Phân tích bản chất ghi nhận tài sản sinh học theo Thông tư 99/2025/TT-BTC:',
+        reflectiveQuestions: [
+          'Tài sản sinh học mới mua về làm tăng tài sản của doanh nghiệp; tài khoản Loại 2 ghi tăng ở bên Nợ hay bên Có?',
+          'Tiền gửi không kỳ hạn tại ngân hàng (TK 1121) giảm xuống khi thanh toán; phát sinh giảm tài sản ghi bên Nợ hay bên Có?',
+          'Nghiệp vụ này có làm thay đổi tổng tài sản hay chỉ là chuyển dịch nội bộ tài sản?',
+        ],
+      },
+      {
+        level: 3,
+        title: 'Nấc 3: Mẫu Tương Tự (Nghiệp Vụ Song Sinh)',
+        content:
+          'Quan sát ví dụ mua vườn cây công nghiệp dài ngày ghi nhận Tài sản sinh học tương tự:',
+        twinCase: {
+          scenario:
+            'Trang trại chi chuyển khoản 90.000.000 VNĐ mua vườn cây cao su đang cho mủ đủ điều kiện ghi nhận tài sản sinh học theo TT 99/2025.',
+          sampleJournal: [
+            {
+              accountCode: '215',
+              accountName: 'Tài sản sinh học',
+              debit: 90000000,
+              credit: 0,
+            },
+            {
+              accountCode: '1121',
+              accountName: 'Tiền gửi không kỳ hạn (VNĐ)',
+              debit: 0,
+              credit: 90000000,
+            },
+          ],
+          explanation:
+            'Theo TT 99/2025/TT-BTC, tài sản sinh học hình thành mới ghi tăng bên Nợ TK 215 và ghi giảm tiền thanh toán bên Có TK 1121.',
+        },
+      },
+    ],
+  },
+  'scen-tt99-2414': {
+    scenarioId: 'scen-tt99-2414',
+    scenarioTitle: 'Tập hợp chi phí nâng cấp, cải tạo dây chuyền sản xuất (TT 99/2025)',
+    hints: [
+      {
+        level: 1,
+        title: 'Nấc 1: Định vị Nhóm Tài Khoản Liên Quan',
+        content:
+          'Xác định tiểu khoản mới trong nhóm đầu tư xây dựng cơ bản để theo dõi nâng cấp TSCĐ, thuế đầu vào của TSCĐ và công nợ nhà thầu.',
+        suggestedAccountGroups: [
+          'TK 2414 - Nâng cấp, cải tạo TSCĐ (Thuộc nhóm TK 241 mới trong TT 99/2025)',
+          'TK 1332 - Thuế GTGT được khấu trừ của TSCĐ',
+          'TK 331 - Phải trả cho người bán',
+        ],
+      },
+      {
+        level: 2,
+        title: 'Nấc 2: Câu Hỏi Tư Duy Bản Chất Biến Động',
+        content:
+          'Phân tích quá trình tập hợp chi phí đầu tư nâng cấp tài sản cố định và công nợ phải trả:',
+        reflectiveQuestions: [
+          'Chi phí nâng cấp đủ tiêu chuẩn ghi tăng nguyên giá TSCĐ đang tập hợp dở dang làm tăng tài sản ở TK 2414; ghi tăng bên Nợ hay bên Có?',
+          'Thuế GTGT đầu vào liên quan đến TSCĐ (TK 1332) tăng lên được ghi ở bên Nợ hay bên Có?',
+          'Chưa thanh toán cho nhà thầu nên nợ phải trả TK 331 tăng lên ở bên Có với giá trị gồm hay chưa gồm thuế GTGT?',
+        ],
+      },
+      {
+        level: 3,
+        title: 'Nấc 3: Mẫu Tương Tự (Nghiệp Vụ Song Sinh)',
+        content:
+          'Xem xét một nghiệp vụ cải tạo kho lạnh công nghiệp tương đồng về cấu trúc tài khoản:',
+        twinCase: {
+          scenario:
+            'Công ty thuê nhà thầu nâng cấp hệ thống kho lạnh với giá chưa thuế 50.000.000 VNĐ, thuế GTGT 10% (5.000.000 VNĐ), chưa thanh toán.',
+          sampleJournal: [
+            {
+              accountCode: '2414',
+              accountName: 'Nâng cấp, cải tạo TSCĐ',
+              debit: 50000000,
+              credit: 0,
+            },
+            {
+              accountCode: '1332',
+              accountName: 'Thuế GTGT được khấu trừ của TSCĐ',
+              debit: 5000000,
+              credit: 0,
+            },
+            {
+              accountCode: '331',
+              accountName: 'Phải trả cho người bán',
+              debit: 0,
+              credit: 55000000,
+            },
+          ],
+          explanation:
+            'TT 99/2025 tách riêng TK 2414 để phản ánh chi phí nâng cấp, cải tạo TSCĐ; thuế đầu vào TSCĐ ghi Nợ TK 1332 và công nợ phải trả ghi Có TK 331.',
+        },
+      },
+    ],
+  },
+  'scen-tt99-332': {
+    scenarioId: 'scen-tt99-332',
+    scenarioTitle: 'Công bố chia cổ tức bằng tiền cho cổ đông (TT 99/2025)',
+    hints: [
+      {
+        level: 1,
+        title: 'Nấc 1: Định vị Nhóm Tài Khoản Liên Quan',
+        content:
+          'Xác định tài khoản nguồn lợi nhuận phân phối và tài khoản nợ phải trả mới dành riêng cho cổ tức trong TT 99/2025.',
+        suggestedAccountGroups: [
+          'TK 4212 - Lợi nhuận sau thuế chưa phân phối năm nay (Loại 4: Vốn chủ sở hữu)',
+          'TK 332 - Phải trả cổ tức, lợi nhuận (Loại 3: Nợ phải trả mới của TT 99/2025)',
+        ],
+      },
+      {
+        level: 2,
+        title: 'Nấc 2: Câu Hỏi Tư Duy Bản Chất Biến Động',
+        content:
+          'Phân tích biến động giữa Vốn chủ sở hữu và Nợ phải trả khi có nghị quyết chia cổ tức:',
+        reflectiveQuestions: [
+          'Khi công bố chia cổ tức, Lợi nhuận sau thuế chưa phân phối (TK 4212) giảm xuống ghi vào bên Nợ hay bên Có?',
+          'Nghĩa vụ phải trả cổ tức cho cổ đông tăng lên là khoản Nợ phải trả (TK 332); tài khoản Loại 3 tăng ghi Nợ hay Có?',
+          'Tổng nguồn vốn có thay đổi không hay đây là sự chuyển dịch giữa Vốn CSH và Nợ phải trả?',
+        ],
+      },
+      {
+        level: 3,
+        title: 'Nấc 3: Mẫu Tương Tự (Nghiệp Vụ Song Sinh)',
+        content:
+          'Quan sát trường hợp công bố chia lợi nhuận cho thành viên góp vốn theo TT 99/2025:',
+        twinCase: {
+          scenario:
+            'Hội đồng thành viên quyết định phân phối 60.000.000 VNĐ lợi nhuận sau thuế năm nay để trả lợi nhuận cho các thành viên góp vốn.',
+          sampleJournal: [
+            {
+              accountCode: '4212',
+              accountName: 'Lợi nhuận sau thuế chưa phân phối năm nay',
+              debit: 60000000,
+              credit: 0,
+            },
+            {
+              accountCode: '332',
+              accountName: 'Phải trả cổ tức, lợi nhuận',
+              debit: 0,
+              credit: 60000000,
+            },
+          ],
+          explanation:
+            'Theo TT 99/2025, cổ tức/lợi nhuận phải trả được tách khỏi TK 338 sang TK 332 riêng biệt: ghi Nợ TK 4212 và Có TK 332.',
+        },
+      },
+    ],
+  },
+  'scen-tt99-82112': {
+    scenarioId: 'scen-tt99-82112',
+    scenarioTitle: 'Trích chi phí thuế TNDN bổ sung Thuế tối thiểu toàn cầu QDMTT (TT 99/2025)',
+    hints: [
+      {
+        level: 1,
+        title: 'Nấc 1: Định vị Nhóm Tài Khoản Liên Quan',
+        content:
+          'Xác định tiểu khoản chi phí thuế TNDN bổ sung QDMTT (Trụ cột II) trong TT 99/2025 và nghĩa vụ thuế TNDN phải nộp Nhà nước.',
+        suggestedAccountGroups: [
+          'TK 82112 - Chi phí thuế TNDN bổ sung theo thuế tối thiểu toàn cầu (Loại 8)',
+          'TK 3334 - Thuế thu nhập doanh nghiệp (Loại 3: Nợ phải trả Ngân sách)',
+        ],
+      },
+      {
+        level: 2,
+        title: 'Nấc 2: Câu Hỏi Tư Duy Bản Chất Biến Động',
+        content:
+          'Phân tích ghi nhận chi phí thuế TNDN bổ sung và nghĩa vụ nộp ngân sách theo NĐ 236/2025/NĐ-CP:',
+        reflectiveQuestions: [
+          'Chi phí thuế TNDN bổ sung phát sinh tăng thuộc nhóm chi phí (TK 82112) nên ghi bên Nợ hay bên Có?',
+          'Nghĩa vụ thuế TNDN phải nộp Nhà nước (TK 3334) tăng lên ghi bên Nợ hay bên Có?',
+          'Cuối kỳ khóa sổ, số dư Nợ TK 82112 sẽ được kết chuyển đối ứng về tài khoản nào để xác định kết quả kinh doanh?',
+        ],
+      },
+      {
+        level: 3,
+        title: 'Nấc 3: Mẫu Tương Tự (Nghiệp Vụ Song Sinh)',
+        content:
+          'Quan sát bút toán trích thuế TNDN bổ sung QDMTT cuối năm tài chính cho một đơn vị thành viên khác:',
+        twinCase: {
+          scenario:
+            'Cuối năm tài chính, công ty thành viên có mức thuế suất hiệu dụng thấp hơn 15% xác định khoản thuế TNDN bổ sung tối thiểu nội địa đạt chuẩn (QDMTT) là 110.000.000 VNĐ.',
+          sampleJournal: [
+            {
+              accountCode: '82112',
+              accountName: 'Chi phí thuế TNDN bổ sung theo thuế tối thiểu toàn cầu',
+              debit: 110000000,
+              credit: 0,
+            },
+            {
+              accountCode: '3334',
+              accountName: 'Thuế thu nhập doanh nghiệp',
+              debit: 0,
+              credit: 110000000,
+            },
+          ],
+          explanation:
+            'Khi phát sinh nghĩa vụ QDMTT theo NĐ 236/2025/NĐ-CP, kế toán ghi Nợ TK 82112 (chi phí thuế bổ sung) và Có TK 3334 (thuế TNDN phải nộp).',
+        },
+      },
+    ],
+  },
   'scen-custom': {
     scenarioId: 'scen-custom',
     scenarioTitle: 'Nghiệp vụ tự do (Tự tạo bút toán)',

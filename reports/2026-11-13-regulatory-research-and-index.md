@@ -1,3 +1,5 @@
+> **[ARCHIVED — Historical Snapshot (2026-11-13)]**: Tài liệu nghiên cứu lịch sử trước đợt đồng bộ 2026–2027. Nguồn chuẩn hợp nhất (Single Source of Truth) hiện hành nằm tại `src/data/statutes-registry.ts` và `README.md`.
+
 # Báo cáo: Index & Đánh giá Codebase + Deep Research Văn bản pháp luật mới (13/11/2026)
 
 > Tổng hợp từ 3 agent chạy song song: (1) index/đánh giá codebase, (2) nghiên cứu văn bản kế toán, (3) nghiên cứu văn bản thuế/hóa đơn.

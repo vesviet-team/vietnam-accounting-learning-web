@@ -79,6 +79,7 @@ export const AccountSection: FC<AccountSectionProps> = ({ openRegisterSignal = 0
   const [regEmail, setRegEmail] = useState('');
   const [regDisplayName, setRegDisplayName] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [regPdplConsent, setRegPdplConsent] = useState(false);
   const [regError, setRegError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -140,6 +141,12 @@ export const AccountSection: FC<AccountSectionProps> = ({ openRegisterSignal = 0
     }
     if (displayName.length > 200) {
       setRegError('Tên hiển thị quá dài (tối đa 200 ký tự).');
+      return;
+    }
+    if (!regPdplConsent) {
+      setRegError(
+        'Vui lòng đồng ý với chính sách xử lý dữ liệu cá nhân theo Luật BVDLCN 91/2025/QH15 trước khi tạo tài khoản.'
+      );
       return;
     }
     setBusy('register');
@@ -239,7 +246,9 @@ export const AccountSection: FC<AccountSectionProps> = ({ openRegisterSignal = 0
       </h2>
       <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
         Đăng nhập để đồng bộ tiến độ học, điểm milestone và bảng định khoản giữa các thiết bị. Dữ liệu vẫn lưu offline
-        trước — cloud chỉ là điểm gộp. Theo NĐ 13/2023 bạn có thể xuất hoặc xóa toàn bộ dữ liệu bất cứ lúc nào.
+        trước — cloud chỉ là điểm gộp. Theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 &amp; Nghị định 356/2025/NĐ-CP
+        (thay thế NĐ 13/2023), bạn có toàn quyền xuất (<code>/me/export</code>) hoặc xóa vĩnh viễn dữ liệu cá nhân
+        (<code>/me/delete</code>) bất cứ lúc nào.
       </p>
 
       {message && (
@@ -304,6 +313,7 @@ export const AccountSection: FC<AccountSectionProps> = ({ openRegisterSignal = 0
               type="button"
               onClick={() => {
                 setShowRegister((v) => !v);
+                setRegPdplConsent(false);
                 setRegError(null);
               }}
               disabled={busy === 'register'}
@@ -330,6 +340,7 @@ export const AccountSection: FC<AccountSectionProps> = ({ openRegisterSignal = 0
               data-testid="register-cancel"
               onClick={() => {
                 setShowRegister(false);
+                setRegPdplConsent(false);
                 setRegError(null);
               }}
               className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
@@ -396,6 +407,22 @@ export const AccountSection: FC<AccountSectionProps> = ({ openRegisterSignal = 0
               className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
+          <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <label htmlFor="register-pdpl-consent" className="flex items-start gap-2 cursor-pointer text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+              <input
+                id="register-pdpl-consent"
+                data-testid="register-pdpl-consent"
+                type="checkbox"
+                checked={regPdplConsent}
+                onChange={(e) => setRegPdplConsent(e.target.checked)}
+                className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              <span>
+                Tôi đồng ý cho phép xử lý dữ liệu cá nhân (email, tên hiển thị, tiến độ học) nhằm mục đích đồng bộ đa thiết bị theo{' '}
+                <strong>Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 &amp; Nghị định 356/2025/NĐ-CP</strong>. Tôi biết mình có quyền rút lại sự đồng ý, xuất (<code>/me/export</code>) hoặc xóa vĩnh viễn tài khoản (<code>/me/delete</code>) bất kỳ lúc nào.
+              </span>
+            </label>
+          </div>
           <button
             type="submit"
             data-testid="register-submit"
@@ -407,7 +434,7 @@ export const AccountSection: FC<AccountSectionProps> = ({ openRegisterSignal = 0
           </button>
           <p className="text-[11px] text-slate-400 leading-relaxed">
             Sau khi tạo tài khoản, bạn sẽ được chuyển đến trang đăng nhập để hoàn tất. Mật khẩu được băm bằng argon2id,
-            dữ liệu cá nhân được xử lý theo NĐ 13/2023.
+            dữ liệu cá nhân được bảo vệ và tuân thủ Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 &amp; NĐ 356/2025/NĐ-CP.
           </p>
         </form>
       )}

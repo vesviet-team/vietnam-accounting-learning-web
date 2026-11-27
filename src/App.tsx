@@ -243,7 +243,7 @@ export function App() {
                     : 'bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-300 dark:border-purple-800 hover:bg-purple-100'
                 }`}
               >
-                <span>🧮 Thuế TMĐT &amp; R&D</span>
+                <span>🧮 Phòng Công Cụ Thuế 2026</span>
               </button>
             </div>
 
@@ -270,6 +270,7 @@ export function App() {
             <Suspense fallback={<div className="p-8 text-sm text-slate-500 dark:text-slate-400">Đang tải Lộ Trình 30 Ngày…</div>}>
               <CurriculumPreview
                 currentRegime={currentRegime}
+                onRegimeChange={handleRegimeChange}
                 onNavigateToCoa={() => setActiveTab('coa')}
                 onLogin={handleLogin}
               />

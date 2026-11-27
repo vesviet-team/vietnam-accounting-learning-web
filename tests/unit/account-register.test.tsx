@@ -37,10 +37,14 @@ function openRegisterForm() {
   return screen.getByTestId('register-form');
 }
 
-function fillForm(email: string, password: string, displayName = '') {
+function fillForm(email: string, password: string, displayName = '', acceptConsent = true) {
   fireEvent.change(screen.getByTestId('register-email'), { target: { value: email } });
   if (displayName) fireEvent.change(screen.getByTestId('register-display-name'), { target: { value: displayName } });
   fireEvent.change(screen.getByTestId('register-password'), { target: { value: password } });
+  const consentBox = screen.getByTestId('register-pdpl-consent') as HTMLInputElement;
+  if (consentBox.checked !== acceptConsent) {
+    fireEvent.click(consentBox);
+  }
 }
 
 async function submitForm() {
@@ -78,6 +82,14 @@ describe('AccountSection — registration form (P1)', () => {
     fillForm('a@b.vn', 'short');
     await submitForm();
     expect(await screen.findByTestId('register-error')).toHaveTextContent(/ít nhất 8 ký tự/i);
+    expect(registerAccountMock).not.toHaveBeenCalled();
+  });
+
+  it('requires explicit PDPL 91/2025/QH15 consent before calling register API', async () => {
+    openRegisterForm();
+    fillForm('a@b.vn', 'password123', 'An', false);
+    await submitForm();
+    expect(await screen.findByTestId('register-error')).toHaveTextContent(/91\/2025\/QH15/i);
     expect(registerAccountMock).not.toHaveBeenCalled();
   });
 

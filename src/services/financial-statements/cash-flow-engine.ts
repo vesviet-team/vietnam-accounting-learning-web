@@ -9,7 +9,11 @@
  * Cross-statement Invariant: Mã 70 (B03-DN) ≡ Mã 110 (B01-DN)
  */
 
-import { extractLedgerBalances, generateBalanceSheet } from './balance-sheet-engine';
+import {
+  extractLedgerBalances,
+  generateBalanceSheet,
+  type BalanceSheetCircular,
+} from './balance-sheet-engine';
 import { generateIncomeStatement } from './income-statement-engine';
 
 export interface CashFlowLineItem {
@@ -39,13 +43,11 @@ export interface CashFlowReport {
 
 export function generateCashFlowStatement(
   ledgerOrInput: Record<string, any> = {},
-  period: string = 'Năm 2026'
+  period: string = 'Năm 2026',
+  circular: BalanceSheetCircular = 'TT200'
 ): CashFlowReport {
   const balances = extractLedgerBalances(ledgerOrInput);
-  // Always reconcile against the TT200 variant of B01-DN: TT99 inherits the TT200
-  // account chart (identical math incl. TK 113 in Mã 110), and TT133 is not used here.
-  // Changing this would break the Mã 70 ≡ Mã 110 reconciliation for no behavioral gain.
-  const b01 = generateBalanceSheet(ledgerOrInput, 'TT200');
+  const b01 = generateBalanceSheet(ledgerOrInput, circular);
   const b02 = generateIncomeStatement(ledgerOrInput, period);
 
   const getClosingNet = (prefix: string, side: 'DEBIT' | 'CREDIT'): number => {
@@ -95,6 +97,8 @@ export function generateCashFlowStatement(
 
   const payablesIncrease =
     Math.max(0, getClosingNet('331', 'CREDIT')) +
+    Math.max(0, getClosingNet('131', 'CREDIT')) +
+    (circular === 'TT99' ? Math.max(0, getClosingNet('332', 'CREDIT')) : 0) +
     Math.max(0, getClosingNet('333', 'CREDIT') - Math.max(0, getClosingNet('3334', 'CREDIT'))) +
     Math.max(0, getClosingNet('334', 'CREDIT')) +
     Math.max(0, getClosingNet('335', 'CREDIT')) +
@@ -116,8 +120,9 @@ export function generateCashFlowStatement(
   const capexAdditions =
     Math.max(0, getClosingNet('211', 'DEBIT')) +
     Math.max(0, getClosingNet('213', 'DEBIT')) +
+    (circular === 'TT99' ? Math.max(0, getClosingNet('215', 'DEBIT')) : 0) +
     Math.max(0, getClosingNet('241', 'DEBIT'));
-  const code21 = -capexAdditions; // Tiền chi mua sắm, xây dựng TSCĐ
+  const code21 = -capexAdditions; // Tiền chi mua sắm, xây dựng TSCĐ (và tài sản sinh học TT 99)
   const code22 = 0; // Tiền thu từ thanh lý, nhượng bán TSCĐ
   const code27 = Math.max(0, b02.financialIncome); // Tiền thu lãi cho vay, cổ tức
   const code30 = code21 + code22 + code27;

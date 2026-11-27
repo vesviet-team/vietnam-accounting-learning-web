@@ -18,12 +18,13 @@ import {
 import { formatVnd } from '@/components/curriculum/TAccountView';
 import { storageService } from '@/services/storage/storage-service';
 import {
-  evaluateNonCashRule,
+  evaluateNonCashRuleByDate,
   evaluateVendorTaxStatus,
   NonCashCheckResult,
   VendorTaxStatusCheckResult,
 } from '@/services/tax/tax-guardrails';
 import { getRegimeDisplayMeta } from '@/data/regime-meta';
+import { EducationalDisclaimerBanner } from '@/components/common/EducationalDisclaimerBanner';
 
 export interface VoucherInspectorProps {
   currentRegime: AccountingRegime;
@@ -107,10 +108,14 @@ export const VoucherInspector: FC<VoucherInspectorProps> = ({ currentRegime }) =
     );
   }, [selectedCaseId]);
 
-  // Regulatory tax guardrail evaluations
+  // Regulatory tax guardrail evaluations (date-aware: >= 01/07/2025 uses 5M threshold)
   const nonCashCheck = useMemo<NonCashCheckResult>(() => {
-    return evaluateNonCashRule(currentCase.totalAmount, currentCase.paymentMethod);
-  }, [currentCase.totalAmount, currentCase.paymentMethod]);
+    return evaluateNonCashRuleByDate(
+      currentCase.totalAmount,
+      currentCase.paymentMethod,
+      currentCase.issueDate || '2026-01-01'
+    );
+  }, [currentCase.totalAmount, currentCase.paymentMethod, currentCase.issueDate]);
 
   const vendorStatusCheck = useMemo<VendorTaxStatusCheckResult>(() => {
     return evaluateVendorTaxStatus(
@@ -264,8 +269,10 @@ export const VoucherInspector: FC<VoucherInspectorProps> = ({ currentRegime }) =
           Soát Xét Hóa Đơn Điện Tử & Phát Hiện Rủi Ro Thuế Thực Tế
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Rèn luyện kỹ năng kiểm toán chứng từ thực chiến: Thẩm tra trạng thái mã số thuế người bán (Status 03/04), kiểm soát ngưỡng thanh toán không dùng tiền mặt &ge; 20 triệu đồng (đối chiếu song song Thông tư 219/2013/TT-BTC, Thông tư 78/2014/TT-BTC hiện hành và cập nhật Thông tư 69/2025/TT-BTC, Thông tư 20/2026/TT-BTC, ngưỡng 5 triệu theo Luật Thuế GTGT 48/2024/QH15), kiểm tra tính toán số học và chữ ký thẩm quyền.
+          Rèn luyện kỹ năng kiểm toán chứng từ thực chiến: Thẩm tra trạng thái mã số thuế người bán (Status 03/04), kiểm soát ngưỡng thanh toán không dùng tiền mặt từ 5 triệu đồng (áp dụng từ 01/07/2025 theo Luật Thuế GTGT 48/2024/QH15, NĐ 181/2025, TT 69/2025 &amp; NĐ 320/2025, TT 20/2026; ngưỡng lịch sử trước 01/07/2025 là 20 triệu đồng), kiểm tra tính toán số học và chữ ký thẩm quyền.
         </p>
+
+        <EducationalDisclaimerBanner />
       </div>
 
       {/* Challenge Selector */}
@@ -666,7 +673,7 @@ export const VoucherInspector: FC<VoucherInspectorProps> = ({ currentRegime }) =
                   2. Vi phạm quy tắc thanh toán không dùng tiền mặt
                 </span>
                 <span className="text-slate-500 dark:text-slate-400 block text-[11px]">
-                  Hóa đơn có tổng thanh toán &ge; 20.000.000 VNĐ nhưng lại trả bằng Tiền mặt (TM) thay vì Ủy nhiệm chi chuyển khoản (Thông tư 69/2025/TT-BTC thay thế Thông tư 219/2013/TT-BTC).
+                  Hóa đơn từ 5.000.000 VNĐ (áp dụng từ 01/07/2025 theo Luật 48/2024 &amp; NĐ 320/2025; ngưỡng lịch sử &ge; 20.000.000 VNĐ trước 01/07/2025) nhưng trả bằng Tiền mặt (TM) thay vì chuyển khoản ngân hàng.
                 </span>
               </div>
             </label>
@@ -858,7 +865,7 @@ export const VoucherInspector: FC<VoucherInspectorProps> = ({ currentRegime }) =
                     </div>
                     <p className="text-[11px] leading-relaxed">
                       {!nonCashCheck.vatCreditable
-                        ? 'Vi phạm thanh toán bằng tiền mặt với giá trị từ 20 triệu VNĐ trở lên; toàn bộ số thuế GTGT đầu vào không đủ điều kiện khấu trừ theo luật định.'
+                        ? `Vi phạm thanh toán bằng tiền mặt với giá trị từ ${(nonCashCheck.threshold / 1_000_000).toLocaleString('vi-VN')} triệu VNĐ trở lên; toàn bộ số thuế GTGT đầu vào không đủ điều kiện khấu trừ theo luật định.`
                         : !vendorStatusCheck.vatCreditable
                         ? `Nhà cung cấp ở trạng thái ${vendorStatusCheck.vendorTaxStatus} (${vendorStatusCheck.statusNameVi}); hóa đơn không có giá trị pháp lý để khấu trừ thuế GTGT.`
                         : 'Hóa đơn đáp ứng quy chuẩn thanh toán và tư cách người bán để khấu trừ thuế GTGT đầu vào.'}
@@ -874,7 +881,7 @@ export const VoucherInspector: FC<VoucherInspectorProps> = ({ currentRegime }) =
                     }`}
                   >
                     <div className="font-bold flex items-center justify-between text-[11px]">
-                      <span>2. Rào chắn Chi phí Thuế TNDN & Mục B4:</span>
+                      <span>2. Rào chắn Chi phí Thuế TNDN &amp; Mục B4:</span>
                       <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
                         nonCashCheck.citDeductible && vendorStatusCheck.citDeductible
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300'
@@ -885,7 +892,7 @@ export const VoucherInspector: FC<VoucherInspectorProps> = ({ currentRegime }) =
                     </div>
                     <p className="text-[11px] leading-relaxed">
                       {!nonCashCheck.citDeductible
-                        ? 'Chi phí mua hàng từ 20 triệu đồng không có chứng từ thanh toán ngân hàng bị loại trừ; bắt buộc cộng vào Chỉ tiêu B4 trên Tờ khai Quyết toán TNDN.'
+                        ? `Chi phí mua hàng từ ${(nonCashCheck.threshold / 1_000_000).toLocaleString('vi-VN')} triệu đồng không có chứng từ thanh toán không dùng tiền mặt bị loại trừ; bắt buộc điều chỉnh tăng tại Chỉ tiêu B4 trên Tờ khai Quyết toán 03/TNDN.`
                         : !vendorStatusCheck.citDeductible
                         ? 'Hóa đơn bất hợp pháp của doanh nghiệp tạm ngừng/bỏ trốn không được tính vào chi phí hợp lý; toàn bộ giá trị phải loại sang Chỉ tiêu B4.'
                         : 'Chi phí mua sắm hợp lý, có đầy đủ hóa đơn chứng từ và phương thức thanh toán hợp lệ theo luật thuế TNDN.'}

@@ -1,3 +1,5 @@
+> **[ARCHIVED — Historical Snapshot (2026-11-16)]**: Báo cáo đánh giá tại thời điểm trước đợt cập nhật toàn diện. Nguồn chuẩn hiện hành về quy định pháp luật và tính năng xem tại `src/data/statutes-registry.ts` và `README.md`.
+
 # BÁO CÁO ĐÁNH GIÁ TOÀN DIỆN REPOSITORY
 ## HỆ THỐNG WEB HỌC KẾ TOÁN VIỆT NAM (VIETNAM ACCOUNTING LEARNING WEB)
 

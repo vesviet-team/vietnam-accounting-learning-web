@@ -55,7 +55,7 @@ export const MILESTONE_TEST_10: MilestoneTest = {
       misconceptionFocus: 'TAX_PORTAL_STATUS_04_FRAUD_IDENTIFICATION',
       errorPriority: 2,
       remediationStepVi: 'Xem lại Khái niệm 2 Ngày 30 về Quy trình tra cứu trạng thái MST người nộp thuế và phòng ngừa hóa đơn ma.',
-      statutoryReference: 'Luật Quản lý thuế số 38/2019/QH14 Điều 29; Nghị định 125/2020/NĐ-CP',
+      statutoryReference: 'Luật Quản lý thuế số 108/2025/QH15 (hiệu lực 01/07/2026); Nghị định 125/2020/NĐ-CP',
     },
     {
       id: 'm10-q04',
@@ -136,11 +136,11 @@ export const MILESTONE_TEST_10: MilestoneTest = {
         { id: 'opt-c', textVi: 'Tự ý dùng phần mềm chỉnh sửa lại số thuế trên tệp XML hóa đơn', isCorrect: false },
         { id: 'opt-d', textVi: 'Vẫn hạch toán chi phí bình thường và không cần sửa hóa đơn', isCorrect: false },
       ],
-      explanationVi: 'Theo Nghị định 254/2026/NĐ-CP và Thông tư 91/2026/TT-BTC (hiệu lực 01/07/2026, thay thế Thông tư 32/2025/TT-BTC và Thông tư 78/2021/TT-BTC): Khi hóa đơn điện tử đã gửi cho người mua mà phát hiện có sai sót về số tiền ghi trên hóa đơn, thuế suất, tiền thuế thì người bán xử lý theo quy trình điều chỉnh 4 bước của TT 91/2026/TT-BTC - lập văn bản thỏa thuận ghi rõ sai sót với người mua, rồi lập hóa đơn điện tử điều chỉnh hoặc hóa đơn thay thế mới gửi cho cơ quan thuế và người mua.',
+      explanationVi: 'Theo Nghị định 254/2026/NĐ-CP và Thông tư 91/2026/TT-BTC (hiệu lực 01/07/2026, bãi bỏ Thông tư 32/2025/TT-BTC): Khi hóa đơn điện tử đã gửi cho người mua mà phát hiện có sai sót về số tiền, thuế suất hoặc tiền thuế thì người bán thực hiện quy trình 4 bước của TT 91/2026/TT-BTC — lập văn bản thỏa thuận ghi rõ sai sót với người mua, rồi lập hóa đơn điện tử điều chỉnh hoặc hóa đơn thay thế gửi cho cơ quan thuế và người mua.',
       misconceptionFocus: 'E_INVOICE_ERROR_RESOLUTION_ND_123',
       errorPriority: 2,
       remediationStepVi: 'Xem lại Khái niệm 1 Ngày 30 về Quy trình xử lý sai sót hóa đơn điện tử theo Nghị định 254/2026/NĐ-CP và quy trình điều chỉnh 4 bước theo Thông tư 91/2026/TT-BTC.',
-      statutoryReference: 'Nghị định 254/2026/NĐ-CP; Thông tư 91/2026/TT-BTC (thay TT 78/2021/TT-BTC, hiệu lực 01/07/2026)',
+      statutoryReference: 'Nghị định 254/2026/NĐ-CP; Thông tư 91/2026/TT-BTC (hiệu lực 01/07/2026)',
     },
     {
       id: 'm10-q09',

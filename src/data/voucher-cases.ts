@@ -4,10 +4,10 @@
  *
  * Ground truth challenges covering:
  * 1. Supplier tax codes: Status 00 (Active) vs Status 03 (Suspended) vs Status 04 (Runaway)
- * 2. Cash payment threshold breach >= 20M VND (Circular 69/2025 (replaces 219/2013) & Circular 20/2026 (replaces 96/2015, 78/2014))
+ * 2. Cash payment threshold breach >= 5M VND effective 01/07/2025 (VAT Law 48/2024, Decree 181/2025, Circular 69/2025 & Decree 320/2025, Circular 20/2026; legacy >= 20M before 01/07/2025)
  * 3. Missing mandatory signatures on internal vouchers (Law on Accounting 88/2015)
  * 4. VAT arithmetic discrepancies (Decree 254/2026)
- * 5. Decision 1450 MCCQT format verification
+ * 5. R&D additional deduction (Law 67/2025 + ND 320/2025) & E-commerce withholding (ND 117/2025 + ND 68/2026)
  */
 
 export interface VoucherAuditCaseData {
@@ -71,14 +71,14 @@ export interface VoucherAuditCaseData {
 export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
   {
     id: 'case-01-valid-cash',
-    titleVi: 'Hóa đơn Mua Văn phòng phẩm 15 Triệu Thanh toán Tiền mặt',
+    titleVi: 'Hóa đơn Mua Văn phòng phẩm 4,4 Triệu Thanh toán Tiền mặt (< 5 Triệu)',
     categoryVi: 'Hóa đơn hợp lệ',
     voucherType: 'VAT_INVOICE',
     scenarioDescriptionVi:
-      'Mua văn phòng phẩm trị giá 15.000.000 VNĐ (đã bao gồm VAT 10%) thanh toán bằng tiền mặt kèm Phiếu chi hợp lệ và đầy đủ chữ ký.',
-    totalAmount: 15000000,
-    pretaxAmount: 13636364,
-    vatAmount: 1363636,
+      'Mua văn phòng phẩm trị giá 4.400.000 VNĐ (gồm 4.000.000 VNĐ tiền hàng + 400.000 VNĐ VAT 10%, dưới ngưỡng 5 triệu đồng của Luật Thuế GTGT 48/2024 và NĐ 320/2025) thanh toán bằng tiền mặt kèm Phiếu chi hợp lệ và đầy đủ chữ ký.',
+    totalAmount: 4400000,
+    pretaxAmount: 4000000,
+    vatAmount: 400000,
     taxRate: '10%',
     paymentMethod: 'CASH',
     invoiceSymbol: 'C26TAA',
@@ -94,9 +94,9 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
         stt: '01',
         itemNameVi: 'Giấy in Double A A4 70gsm & Văn phòng phẩm tổng hợp',
         unitVi: 'Gói/Bộ',
-        quantity: 100,
-        unitPrice: 136364,
-        amount: 13636364,
+        quantity: 40,
+        unitPrice: 100000,
+        amount: 4000000,
       },
     ],
     signers: {
@@ -112,10 +112,62 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
     hasArithmeticError: false,
     missingSignature: false,
     invalidMccqt: false,
-    statutoryBasis: 'Khoản 1 Điều 15 Thông tư 69/2025/TT-BTC (thay thế 219/2013) & Điều 4 Thông tư 20/2026/TT-BTC (thay thế 96/2015, 78/2014)',
-    vatConsequenceVi: 'Được khấu trừ toàn bộ 1.363.636 VNĐ thuế GTGT đầu vào.',
-    citConsequenceVi: 'Được tính trọn vẹn 13.636.364 VNĐ vào chi phí được trừ khi tính thuế TNDN.',
-    remedyActionVi: 'Chứng từ hoàn toàn chuẩn mực, lưu trữ theo hồ sơ thanh toán tiền mặt.',
+    statutoryBasis:
+      'Điểm b Khoản 2 Điều 14 Luật Thuế GTGT 48/2024/QH15, NĐ 181/2025/NĐ-CP, Thông tư 69/2025/TT-BTC (ngưỡng < 5 triệu) & Luật Thuế TNDN 67/2025/QH15, NĐ 320/2025/NĐ-CP, Thông tư 20/2026/TT-BTC',
+    vatConsequenceVi: 'Được khấu trừ toàn bộ 400.000 VNĐ thuế GTGT đầu vào vì tổng thanh toán dưới 5 triệu đồng.',
+    citConsequenceVi: 'Được tính trọn vẹn 4.000.000 VNĐ vào chi phí được trừ khi tính thuế TNDN.',
+    remedyActionVi: 'Chứng từ hoàn toàn chuẩn mực (< 5 triệu đồng), lưu trữ cùng Phiếu chi hợp lệ.',
+  },
+  {
+    id: 'case-01b-cash-15m-2026-violation',
+    titleVi: 'Bẫy 2026: Hóa đơn 15 Triệu Thanh toán Tiền mặt Vi phạm Ngưỡng 5 Triệu',
+    categoryVi: 'Vi phạm ngưỡng thanh toán 5M (2026)',
+    voucherType: 'VAT_INVOICE',
+    scenarioDescriptionVi:
+      'Ngày 15/03/2026, công ty mua vật tư văn phòng trị giá 15.000.000 VNĐ (13.636.364 VNĐ + 1.363.636 VNĐ VAT 10%) và trả tiền mặt theo thói quen cũ (< 20 triệu). Từ 01/07/2025 (Luật 48/2024) & kỳ TNDN 2025+ (NĐ 320/2025), ngưỡng thanh toán không dùng tiền mặt đã hạ xuống 5.000.000 VNĐ!',
+    totalAmount: 15000000,
+    pretaxAmount: 13636364,
+    vatAmount: 1363636,
+    taxRate: '10%',
+    paymentMethod: 'CASH',
+    invoiceSymbol: 'C26TAB',
+    invoiceNumber: '00001299',
+    mccqt: '00C26TAB1234567890ABCDEF1234567891',
+    issueDate: '15/03/2026',
+    sellerNameVi: 'CÔNG TY TNHH VĂN PHÒNG PHẨM Á ĐÔNG',
+    sellerTaxCode: '0101234567',
+    buyerNameVi: 'CÔNG TY CỔ PHẦN CÔNG NGHỆ THƯƠNG MẠI VIỆT',
+    buyerTaxCode: '0315887229',
+    items: [
+      {
+        stt: '01',
+        itemNameVi: 'Vật tư tiêu hao và văn phòng phẩm quý I/2026',
+        unitVi: 'Lô',
+        quantity: 1,
+        unitPrice: 13636364,
+        amount: 13636364,
+      },
+    ],
+    signers: {
+      director: true,
+      chiefAccountant: true,
+      cashierOrStorekeeper: true,
+      preparer: true,
+      receiverOrPayer: true,
+    },
+    hasTaxCodeIssue: false,
+    vendorTaxStatus: '00',
+    violates20mCashRule: true,
+    hasArithmeticError: false,
+    missingSignature: false,
+    invalidMccqt: false,
+    statutoryBasis:
+      'Luật Thuế GTGT 48/2024/QH15 (Điều 14.2b), NĐ 181/2025/NĐ-CP, TT 69/2025/TT-BTC (hiệu lực 01/07/2025) & Luật Thuế TNDN 67/2025/QH15, NĐ 320/2025/NĐ-CP, TT 20/2026/TT-BTC — ngưỡng không dùng tiền mặt từ 5.000.000 VNĐ',
+    vatConsequenceVi: 'BỊ LOẠI 1.363.636 VNĐ thuế GTGT đầu vào do tổng thanh toán 15 triệu >= ngưỡng 5 triệu mà trả tiền mặt.',
+    citConsequenceVi:
+      'BỊ LOẠI 13.636.364 VNĐ khỏi chi phí được trừ theo NĐ 320/2025, phải điều chỉnh tăng tại Chỉ tiêu B4 Tờ khai 03/TNDN.',
+    remedyActionVi:
+      'Thu hồi tiền mặt và thực hiện chuyển khoản bù trừ qua ngân hàng đúng quy định trước thời điểm quyết toán thuế.',
   },
   {
     id: 'case-02-cash-20m-violation',
@@ -161,7 +213,7 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
     missingSignature: false,
     invalidMccqt: false,
     statutoryBasis:
-      'Điều 15 Thông tư 69/2025/TT-BTC (thay thế Thông tư 219/2013/TT-BTC, sửa đổi bởi Thông tư 173/2016/TT-BTC) & Điều 4 Thông tư 20/2026/TT-BTC (thay thế Thông tư 78/2014/TT-BTC, Thông tư 96/2015/TT-BTC)',
+      'Luật Thuế GTGT 48/2024/QH15, NĐ 181/2025/NĐ-CP, Thông tư 69/2025/TT-BTC & Luật Thuế TNDN 67/2025/QH15, NĐ 320/2025/NĐ-CP, Thông tư 20/2026/TT-BTC (bắt buộc chuyển khoản từ 5 triệu; vi phạm cả ngưỡng 20 triệu lịch sử trước 01/07/2025)',
     vatConsequenceVi:
       'BỊ LOẠI TOÀN BỘ 1.481.481 VNĐ thuế GTGT đầu vào; không được kê khai khấu trừ.',
     citConsequenceVi:
@@ -213,7 +265,7 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
     missingSignature: false,
     invalidMccqt: false,
     statutoryBasis:
-      'Khoản 2 Điều 4 Nghị định 125/2020/NĐ-CP & Luật Quản lý thuế số 38/2019/QH14',
+      'Khoản 2 Điều 4 Nghị định 125/2020/NĐ-CP & Luật Quản lý thuế số 108/2025/QH15',
     vatConsequenceVi:
       'Hóa đơn xuất trong thời gian tạm ngừng là hóa đơn bất hợp pháp; không được khấu trừ 3.000.000 VNĐ thuế GTGT.',
     citConsequenceVi:
@@ -432,9 +484,11 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
     hasArithmeticError: false,
     missingSignature: false,
     invalidMccqt: false,
-    statutoryBasis: 'Luật Thuế TNDN 67/2025/QH15 Điều 14 & Nghị định 320/2025/NĐ-CP Điều 8',
-    vatConsequenceVi: 'Chi phí R&D 5 tỷ được khấu trừ 200% = 10 tỷ giảm thu nhập chịu thuế TNDN.',
-    citConsequenceVi: 'Khấu trừ thêm 100% (5 tỷ) được điền vào Chỉ tiêu B4 Tờ khai QTT TNDN (giảm thu nhập chịu thuế).',
+    statutoryBasis:
+      'Luật Thuế TNDN 67/2025/QH15 Điều 14, Nghị định 320/2025/NĐ-CP Điều 8 & Thông tư 20/2026/TT-BTC',
+    vatConsequenceVi: 'Chi phí R&D 5 tỷ được khấu trừ 200% = 10 tỷ giảm thu nhập chịu thuế TNDN (không làm phát sinh lỗ).',
+    citConsequenceVi:
+      'Khấu trừ thêm 100% (5 tỷ) kê khai tại Chỉ tiêu điều chỉnh giảm lợi nhuận trước thuế (B11/B12/B12a) trên Tờ khai 03/TNDN (không ghi vào B4).',
     remedyActionVi: 'Giữ hồ sơ Quyết định phê duyệt Bộ KHCN, báo cáo tài chính dự án, sổ chi tiết chi phí R&D để thanh tra.',
   },
   {
@@ -459,9 +513,11 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
     hasArithmeticError: false,
     missingSignature: false,
     invalidMccqt: false,
-    statutoryBasis: 'Luật Thuế TNDN 67/2025/QH15 Điều 14 & Nghị định 320/2025/NĐ-CP Điều 8-9',
-    vatConsequenceVi: 'Chi phí R&D 2 tỷ được khấu trừ 150% = 3 tỷ giảm thu nhập chịu thuế TNDN.',
-    citConsequenceVi: 'Khấu trừ thêm 50% (1 tỷ) được điền vào Chỉ tiêu B4 Tờ khai QTT TNDN.',
+    statutoryBasis:
+      'Luật Thuế TNDN 67/2025/QH15 Điều 14, Nghị định 320/2025/NĐ-CP Điều 8-9 & Thông tư 20/2026/TT-BTC',
+    vatConsequenceVi: 'Chi phí R&D 2 tỷ được khấu trừ 150% = 3 tỷ giảm thu nhập chịu thuế TNDN (không làm phát sinh lỗ).',
+    citConsequenceVi:
+      'Khấu trừ thêm 50% (1 tỷ) kê khai tại Chỉ tiêu điều chỉnh giảm lợi nhuận trước thuế (B11/B12/B12a) trên Tờ khai 03/TNDN (không ghi vào B4).',
     remedyActionVi: 'Giữ sổ chi tiết chi phí R&D, danh sách nhân sự R&D, hóa đơn mua vật liệu/thiết bị R&D để chứng minh đủ điều kiện.',
   },
   // =========================================================================
@@ -504,7 +560,7 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
     categoryVi: 'Thuế TMĐT',
     voucherType: 'VAT_INVOICE',
     scenarioDescriptionVi:
-      'Hộ kinh doanh B déclaration thuế cuối năm: Doanh thu tự khai báo 110.000.000 VNĐ. Dữ liệu sàn TMĐT (Lazada) báo cáo doanh thu đã nộp thay thuế 100.000.000 VNĐ. Chênh lệch 10.000.000 VNĐ (10%) vượt ngưỡng 5%. Theo ND 117/2025, hộ kinh doanh phải đối chiếu và kê khai bổ sung phần chênh lệch.',
+      'Hộ kinh doanh B kê khai quyết toán thuế cuối năm: Doanh thu tự khai báo 110.000.000 VNĐ. Dữ liệu sàn TMĐT (Lazada) báo cáo doanh thu đã nộp thay thuế 100.000.000 VNĐ. Chênh lệch 10.000.000 VNĐ (10%) vượt ngưỡng 5%. Theo NĐ 117/2025, hộ kinh doanh phải đối chiếu và kê khai bổ sung phần chênh lệch.',
     totalAmount: 10_000_000,
     pretaxAmount: 10_000_000,
     vatAmount: 0,

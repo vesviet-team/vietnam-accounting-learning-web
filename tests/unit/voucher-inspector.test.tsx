@@ -28,7 +28,10 @@ describe('VOUCHER INSPECTION ROOM UNIT TESTS', () => {
       render(<VoucherInspector currentRegime="CIRCULAR_200" />);
 
       expect(
-        screen.getByText(/Hóa đơn Mua Văn phòng phẩm 15 Triệu/i)
+        screen.getByText(/Hóa đơn Mua Văn phòng phẩm 4,4 Triệu Thanh toán Tiền mặt/i)
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Bẫy 2026: Hóa đơn 15 Triệu Thanh toán Tiền mặt Vi phạm Ngưỡng 5 Triệu/i)
       ).toBeInTheDocument();
       expect(
         screen.getByText(/Hóa đơn Điện Máy Đúng 20 Triệu/i)
@@ -60,21 +63,18 @@ describe('VOUCHER INSPECTION ROOM UNIT TESTS', () => {
   });
 
   describe('2. Audit Scenarios & Statutory Scoring', () => {
-    it('should evaluate valid invoice below 20M paid in cash as 100% compliant', () => {
+    it('should evaluate valid invoice below 5M paid in cash (2026) as 100% compliant and detect 15M 2026 cash breach', () => {
       render(<VoucherInspector currentRegime="CIRCULAR_200" />);
 
-      // Case 1 is selected by default (15M paid in cash, valid)
-      // Check overall conclusion: VALID
+      // Case 1 is selected by default (4.4M < 5M paid in cash, valid in 2026)
       const validBtn = screen.getByRole('button', { name: /Chứng từ HỢP LỆ/i });
       fireEvent.click(validBtn);
 
-      // Submit audit
       const submitBtn = screen.getByRole('button', {
         name: /Chấm Điểm & Xem Giải Trình Pháp Lý/i,
       });
       fireEvent.click(submitBtn);
 
-      // Score should be 100/100
       expect(screen.getByText(/100\/100 ĐIỂM/i)).toBeInTheDocument();
       expect(
         screen.getByText(/Chính xác tuyệt đối.*Chứng từ này hoàn toàn hợp lệ/i)
@@ -82,6 +82,16 @@ describe('VOUCHER INSPECTION ROOM UNIT TESTS', () => {
       expect(
         screen.getByText(/Được khấu trừ toàn bộ/i)
       ).toBeInTheDocument();
+
+      // Switch to Case 1b (15M paid in cash in 2026 -> violates 5M threshold)
+      fireEvent.click(screen.getByText(/Bẫy 2026: Hóa đơn 15 Triệu Thanh toán Tiền mặt/i));
+      fireEvent.click(screen.getByLabelText(/Vi phạm quy tắc thanh toán không dùng tiền mặt/i));
+      fireEvent.click(screen.getByRole('button', { name: /CÓ SAI PHẠM/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Chấm Điểm & Xem Giải Trình Pháp Lý/i }));
+
+      expect(screen.getByText(/100\/100 ĐIỂM/i)).toBeInTheDocument();
+      expect(screen.getByText(/TỪ CHỐI KHẤU TRỪ/i)).toBeInTheDocument();
+      expect(screen.getByText(/từ 5 triệu VNĐ trở lên/i)).toBeInTheDocument();
     });
 
     it('should detect cash payment >= 20M breach and report statutory disallowance', () => {
@@ -109,7 +119,7 @@ describe('VOUCHER INSPECTION ROOM UNIT TESTS', () => {
 
       // Perfect score
       expect(screen.getByText(/100\/100 ĐIỂM/i)).toBeInTheDocument();
-      expect(screen.getByText(/Điều 15 Thông tư 69\/2025\/TT-BTC.*Thông tư 219\/2013\/TT-BTC/i)).toBeInTheDocument();
+      expect(screen.getByText(/Thông tư 69\/2025\/TT-BTC/i)).toBeInTheDocument();
       expect(screen.getByText(/BỊ LOẠI TOÀN BỘ 1\.481\.481 VNĐ thuế GTGT/i)).toBeInTheDocument();
     });
 

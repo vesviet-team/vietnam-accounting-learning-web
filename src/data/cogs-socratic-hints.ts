@@ -136,7 +136,7 @@ export const COGS_SOCRATIC_HINTS: Record<string, CogsScenarioHints> = {
         legalBasisVi: [
           'VAS 02 Đoạn 13-18 & IAS 2 Đoạn 25: Doanh nghiệp phải áp dụng nhất quán một phương pháp tính giá tồn kho cho các hàng tồn kho có cùng tính chất và công dụng.',
           'VAS 01 (Chuẩn mực chung) — Nguyên tắc Nhất quán (Consistency): Chính sách kế toán đã chọn phải được áp dụng thống nhất ít nhất trong một niên độ kế toán.',
-          'Luật Thuế TNDN số 14/2008/QH12 & Thông tư 20/2026/TT-BTC (thay thế Thông tư 78/2014/TT-BTC, Thông tư 96/2015/TT-BTC): Thuế suất phổ thông 20%. Thuế TNDN = (Doanh thu - Chi phí được trừ) x 20%.',
+          'Luật Thuế TNDN số 67/2025/QH15, Nghị định 320/2025/NĐ-CP & Thông tư 20/2026/TT-BTC: Thuế suất phổ thông 20%. Thuế TNDN = (Doanh thu - Chi phí được trừ) x 20%.',
           'Quy chuẩn Thẩm định Tín dụng Ngân hàng Thương mại: Chỉ tiêu CR = Tài sản ngắn hạn / Nợ ngắn hạn >= 1.5; Biên lợi nhuận gộp phản ánh sức khỏe tài chính.',
         ],
         accountingPrinciplesVi: [

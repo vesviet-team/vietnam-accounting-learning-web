@@ -30,10 +30,19 @@ export function calculateProficiencyTier(score: number): 'beginning' | 'developi
 /**
  * Priority Hierarchy for Rule of One Diagnostic Remediation:
  * Priority 1: Conceptual Debit/Credit Inversions & Asset/Liability misclassifications.
- * Priority 2: Statutory Tax & Decree Violations (Non-cash payment >= 20M VND breach, 36m prepaid cap, 1.6B car cap, status 03/04 fraud).
+ * Priority 2: Statutory Tax & Decree Violations (Non-cash payment >= 5M VND effective 01/07/2025 / legacy >= 20M VND, 36m prepaid cap, 1.6B car cap, status 03/04 fraud).
  * Priority 3: Regime Mapping Confusion (prohibited Circular 133 accounts like 621/622/627/641, 521, 413).
  * Priority 4: Arithmetic & Rounding Errors.
  */
+export function truncateAtWordBoundary(text: string, maxLen: number = 180): string {
+  const clean = (text || '').trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(' ');
+  const safeSlice = lastSpace > Math.floor(maxLen * 0.5) ? slice.slice(0, lastSpace) : slice;
+  return `${safeSlice.replace(/[,.;:]+$/, '')}…`;
+}
+
 export function prioritizeErrors(incorrectItems: AssessmentItem[]): AssessmentItem[] {
   return [...incorrectItems].sort((a, b) => {
     const priorityA = a.errorPriority ?? 4;
@@ -90,7 +99,7 @@ export function diagnoseRuleOfOne(
     primaryError.misconceptionFocus
       ? `Điểm nghẽn nhận thức: ${primaryError.misconceptionFocus}. `
       : ''
-  }${primaryError.explanationVi.slice(0, 180)}...`;
+  }${truncateAtWordBoundary(primaryError.explanationVi, 180)}`;
 
   // Growth Mindset framing: Praise effort / partial success + "Not Yet" framing
   let praisePrefix: string;

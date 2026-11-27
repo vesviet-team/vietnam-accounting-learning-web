@@ -18,15 +18,13 @@ export interface BalanceSheetItem {
 }
 
 /**
- * Supported regulatory regimes for B01-DN:
+ * Supported regulatory regimes for B01-DN / B01-DNSN:
  * - 'TT200': Circular 200/2014/TT-BTC (enterprises)
  * - 'TT133': Circular 133/2016/TT-BTC (SMEs — narrower account chart: no TK 113, 157, 212-213, 221-222, 243)
- * - 'TT99':  Circular 99/2025/TT-BTC (amends/replaces TT200 — inherits the FULL TT200 account chart,
- *            so all computation branches below fall through to the TT200 path by default).
- *            TT99 adds: TK 215 (Tài sản sinh học), TK 2295 (Dự phòng TTSH), TK 2414 (Nâng cấp TSCĐ),
- *            TK 332 (Phải trả cổ tức), TK 82112 (Thuế TNDN bổ sung thuế tối thiểu toàn cầu).
+ * - 'TT99':  Circular 99/2025/TT-BTC (amends/replaces TT200 — adds TK 215, 2295, 2414, 332, 82112)
+ * - 'TT58':  Circular 58/2026/TT-BTC (micro-enterprises — simplified B01-DNSN mapped to S2d/S3b/S4a-S4d)
  */
-export type BalanceSheetCircular = 'TT200' | 'TT133' | 'TT99';
+export type BalanceSheetCircular = 'TT200' | 'TT133' | 'TT99' | 'TT58';
 
 export interface BalanceSheetReport {
   asOfDate: string;
@@ -288,17 +286,17 @@ export function generateBalanceSheet(
   // =========================================================================
 
   // Mã 110: Tiền và tương đương tiền (TK 111, 112, 113)
-  const cashPrefixes = circular === 'TT133' ? ['111', '112'] : ['111', '112', '113'];
+  const cashPrefixes = circular === 'TT133' || circular === 'TT58' ? ['111', '112'] : ['111', '112', '113'];
   const cash = sumDebitBalances(balanceMap, cashPrefixes);
   shortTermItems['110'] = cash;
 
   // Mã 120: Đầu tư tài chính ngắn hạn (TK 121, 128 ngắn hạn)
-  const shortTermInvestments = sumDebitBalances(balanceMap, ['121', '128']);
+  const shortTermInvestments = circular === 'TT58' ? 0 : sumDebitBalances(balanceMap, ['121', '128']);
   shortTermItems['120'] = shortTermInvestments;
 
   // Mã 130: Phải thu ngắn hạn (TK 131, 136, 138 trừ 2293)
-  const receivables = sumDebitBalances(balanceMap, ['131', '136', '138']);
-  const allowanceReceivables = sumCreditBalances(balanceMap, ['2293']);
+  const receivables = sumDebitBalances(balanceMap, circular === 'TT58' ? ['131', '138'] : ['131', '136', '138']);
+  const allowanceReceivables = circular === 'TT58' ? 0 : sumCreditBalances(balanceMap, ['2293']);
   const netReceivables = receivables - allowanceReceivables;
   shortTermItems['130'] = netReceivables;
   shortTermItems['131'] = receivables;
@@ -308,11 +306,11 @@ export function generateBalanceSheet(
 
   // Mã 140: Hàng tồn kho (TK 151, 152, 153, 154, 155, 156, 157 trừ 2294)
   const inventoryPrefixes =
-    circular === 'TT133'
+    circular === 'TT133' || circular === 'TT58'
       ? ['151', '152', '153', '154', '155', '156']
       : ['151', '152', '153', '154', '155', '156', '157'];
   const inventory = sumDebitBalances(balanceMap, inventoryPrefixes);
-  const allowanceInventory = sumCreditBalances(balanceMap, ['2294']);
+  const allowanceInventory = circular === 'TT58' ? 0 : sumCreditBalances(balanceMap, ['2294']);
   const netInventory = inventory - allowanceInventory;
   shortTermItems['140'] = netInventory;
   shortTermItems['141'] = inventory;
@@ -331,7 +329,7 @@ export function generateBalanceSheet(
   // =========================================================================
 
   // Mã 220: Tài sản cố định = Nguyên giá (221) - Hao mòn lũy kế (222/223/214)
-  const fixedAssetsCostPrefixes = circular === 'TT133' ? ['211'] : ['211', '212', '213'];
+  const fixedAssetsCostPrefixes = circular === 'TT133' || circular === 'TT58' ? ['211'] : ['211', '212', '213'];
   const fixedAssetsCost = sumDebitBalances(balanceMap, fixedAssetsCostPrefixes);
   const depreciation = sumCreditBalances(balanceMap, ['214']);
   const netFixedAssets = fixedAssetsCost - depreciation;
@@ -354,7 +352,7 @@ export function generateBalanceSheet(
   }
 
   // Mã 240: Xây dựng cơ bản dở dang (TK 241)
-  const construction = sumDebitBalances(balanceMap, ['241']);
+  const construction = circular === 'TT58' ? 0 : sumDebitBalances(balanceMap, ['241']);
   longTermItems['240'] = construction;
 
   // TT99-specific: Nâng cấp cải tạo TSCĐ (TK 2414) - part of construction in progress
@@ -366,13 +364,13 @@ export function generateBalanceSheet(
   }
 
   // Mã 250: Đầu tư tài chính dài hạn (TK 221, 222, 228 trừ 229)
-  const longTermInvestmentsPrefixes = circular === 'TT133' ? ['228'] : ['221', '222', '228'];
-  const longTermInvestments = sumDebitBalances(balanceMap, longTermInvestmentsPrefixes);
+  const longTermInvestmentsPrefixes = circular === 'TT58' ? [] : circular === 'TT133' ? ['228'] : ['221', '222', '228'];
+  const longTermInvestments = longTermInvestmentsPrefixes.length > 0 ? sumDebitBalances(balanceMap, longTermInvestmentsPrefixes) : 0;
   longTermItems['250'] = longTermInvestments;
 
   // Mã 260: Tài sản dài hạn khác (TK 242 dài hạn, 243)
-  const otherLongTermPrefixes = circular === 'TT133' ? ['242'] : ['242', '243'];
-  const otherLongTerm = sumDebitBalances(balanceMap, otherLongTermPrefixes);
+  const otherLongTermPrefixes = circular === 'TT58' ? [] : circular === 'TT133' ? ['242'] : ['242', '243'];
+  const otherLongTerm = otherLongTermPrefixes.length > 0 ? sumDebitBalances(balanceMap, otherLongTermPrefixes) : 0;
   longTermItems['260'] = otherLongTerm;
 
   const code200 = netFixedAssets + construction + longTermInvestments + otherLongTerm + (circular === 'TT99' ? (sumDebitBalances(balanceMap, ['215', '2151', '2152', '2153']) - sumCreditBalances(balanceMap, ['2295'])) : 0);
@@ -382,15 +380,17 @@ export function generateBalanceSheet(
   // 3. NỢ PHẢI TRẢ (MÃ SỐ 300)
   // =========================================================================
 
-  // Mã 310: Nợ ngắn hạn (TK 331, 332, 333, 334, 335, 338, 341 ngắn hạn)
+  // Mã 310: Nợ ngắn hạn (TK 331, 131 Dư Có [Mã 312], 332 [TT 99], 333, 334, 335, 338, 341 ngắn hạn)
   const payableSuppliers = sumCreditBalances(balanceMap, ['331']);
+  const customerAdvances = sumCreditBalances(balanceMap, ['131']);
   const dividendsPayable = circular === 'TT99' ? sumCreditBalances(balanceMap, ['332']) : 0;
   const taxPayables = sumCreditBalances(balanceMap, ['333']);
   const salaryPayables = sumCreditBalances(balanceMap, ['334']);
-  const accruedExpenses = sumCreditBalances(balanceMap, ['335']);
+  const accruedExpenses = circular === 'TT58' ? 0 : sumCreditBalances(balanceMap, ['335']);
   const otherShortTermPayables = sumCreditBalances(balanceMap, ['338', '341']);
   const code310 =
     payableSuppliers +
+    customerAdvances +
     dividendsPayable +
     taxPayables +
     salaryPayables +
@@ -398,8 +398,9 @@ export function generateBalanceSheet(
     otherShortTermPayables;
   liabilitiesItems['310'] = code310;
   liabilitiesItems['311'] = payableSuppliers;
+  liabilitiesItems['312'] = customerAdvances;
   if (circular === 'TT99' && dividendsPayable > 0) {
-    liabilitiesItems['312'] = dividendsPayable;
+    liabilitiesItems['332'] = dividendsPayable;
   }
   liabilitiesItems['313'] = taxPayables;
   liabilitiesItems['314'] = salaryPayables;
@@ -407,7 +408,7 @@ export function generateBalanceSheet(
   liabilitiesItems['319'] = otherShortTermPayables;
 
   // Mã 330: Nợ dài hạn (TK 341 dài hạn, 347)
-  const longTermLiabilities = circular === 'TT133' ? 0 : sumCreditBalances(balanceMap, ['347']);
+  const longTermLiabilities = circular === 'TT133' || circular === 'TT58' ? 0 : sumCreditBalances(balanceMap, ['347']);
   liabilitiesItems['330'] = longTermLiabilities;
 
   const code300 = code310 + longTermLiabilities; // Mã số 300
@@ -475,8 +476,30 @@ export function generateBalanceSheet(
     }
   }
 
-  // Detailed presentation items for UI table
-  const items: BalanceSheetItem[] = [
+  // Detailed presentation items for UI table (TT58 uses simplified B01-DNSN book-mapped items)
+  const items: BalanceSheetItem[] =
+    circular === 'TT58'
+      ? [
+          { itemCode: '100', itemNameVi: 'A. TÀI SẢN NGẮN HẠN (B01-DNSN)', displayLevel: 1, isSubtotal: true, accountSources: ['S2d-DNSN', 'S4a-DNSN', 'S2c-DNSN', 'S3b-DNSN'], closingAmount: code100 },
+          { itemCode: '110', itemNameVi: '1. Tiền mặt & Tiền gửi (Sổ S2d-DNSN)', displayLevel: 2, accountSources: ['111', '112'], closingAmount: cash },
+          { itemCode: '130', itemNameVi: '2. Phải thu khách hàng (Sổ S4a-DNSN)', displayLevel: 2, accountSources: ['131', '138'], closingAmount: netReceivables },
+          { itemCode: '140', itemNameVi: '3. Hàng tồn kho (Sổ S2c-DNSN)', displayLevel: 2, accountSources: inventoryPrefixes, closingAmount: netInventory },
+          { itemCode: '150', itemNameVi: '4. Thuế GTGT được khấu trừ (Sổ S3b-DNSN)', displayLevel: 2, accountSources: ['133'], closingAmount: otherShortTerm },
+          { itemCode: '200', itemNameVi: 'B. TÀI SẢN CỐ ĐỊNH (Sổ S4b-DNSN)', displayLevel: 1, isSubtotal: true, accountSources: ['211', '214'], closingAmount: code200 },
+          { itemCode: '221', itemNameVi: '- Nguyên giá TSCĐ', displayLevel: 3, accountSources: ['211'], closingAmount: fixedAssetsCost },
+          { itemCode: '222', itemNameVi: '- Hao mòn lũy kế (*)', displayLevel: 3, isNegative: true, accountSources: ['214'], closingAmount: -depreciation },
+          { itemCode: '270', itemNameVi: 'TỔNG CỘNG TÀI SẢN B01-DNSN (MÃ 270)', displayLevel: 1, isSubtotal: true, accountSources: ['100', '200'], closingAmount: totalAssets },
+          { itemCode: '300', itemNameVi: 'C. NỢ PHẢI TRẢ (S4a & S4c-DNSN)', displayLevel: 1, isSubtotal: true, accountSources: ['331', '131', '333', '334', '338', '341'], closingAmount: code300 },
+          { itemCode: '311', itemNameVi: '- Phải trả người bán (Sổ S4a-DNSN)', displayLevel: 3, accountSources: ['331'], closingAmount: payableSuppliers },
+          { itemCode: '312', itemNameVi: '- Người mua trả tiền trước (Dư Có TK 131)', displayLevel: 3, accountSources: ['131'], closingAmount: customerAdvances },
+          { itemCode: '313', itemNameVi: '- Thuế và các khoản phải nộp NN (Sổ S4c-DNSN)', displayLevel: 3, accountSources: ['333'], closingAmount: taxPayables },
+          { itemCode: '319', itemNameVi: '- Phải trả lương, vay & khoản khác', displayLevel: 3, accountSources: ['334', '338', '341'], closingAmount: salaryPayables + otherShortTermPayables },
+          { itemCode: '400', itemNameVi: 'D. VỐN CHỦ SỞ HỮU (S4d-DNSN)', displayLevel: 1, isSubtotal: true, accountSources: ['411', '421'], closingAmount: code400 },
+          { itemCode: '411', itemNameVi: '- Vốn đầu tư của chủ sở hữu (Sổ S4d-DNSN)', displayLevel: 2, accountSources: ['411'], closingAmount: charterCapital },
+          { itemCode: '421', itemNameVi: '- Lợi nhuận chưa phân phối (B02-DNSN)', displayLevel: 2, accountSources: ['4211', '4212'], closingAmount: undistributedProfit },
+          { itemCode: '440', itemNameVi: 'TỔNG CỘNG NGUỒN VỐN B01-DNSN (MÃ 440)', displayLevel: 1, isSubtotal: true, accountSources: ['300', '400'], closingAmount: totalResources },
+        ]
+      : [
     // TÀI SẢN
     { itemCode: '100', itemNameVi: 'A. TÀI SẢN NGẮN HẠN', displayLevel: 1, isSubtotal: true, accountSources: ['110', '120', '130', '140', '150'], closingAmount: code100 },
     { itemCode: '110', itemNameVi: 'I. Tiền và các khoản tương đương tiền', displayLevel: 2, accountSources: cashPrefixes, closingAmount: cash },
@@ -497,8 +520,12 @@ export function generateBalanceSheet(
 
     // NGUỒN VỐN
     { itemCode: '300', itemNameVi: 'C. NỢ PHẢI TRẢ', displayLevel: 1, isSubtotal: true, accountSources: ['310', '330'], closingAmount: code300 },
-    { itemCode: '310', itemNameVi: 'I. Nợ ngắn hạn', displayLevel: 2, accountSources: circular === 'TT99' ? ['331', '332', '333', '334', '335', '338', '341'] : ['331', '333', '334', '335', '338', '341'], closingAmount: code310 },
-    { itemCode: '312', itemNameVi: 'Phải trả cổ tức, lợi nhuận (TT 99)', displayLevel: 3, accountSources: ['332'], closingAmount: circular === 'TT99' ? dividendsPayable : 0 },
+    { itemCode: '310', itemNameVi: 'I. Nợ ngắn hạn', displayLevel: 2, accountSources: circular === 'TT99' ? ['331', '131', '332', '333', '334', '335', '338', '341'] : ['331', '131', '333', '334', '335', '338', '341'], closingAmount: code310 },
+    { itemCode: '311', itemNameVi: 'Phải trả người bán ngắn hạn (TK 331)', displayLevel: 3, accountSources: ['331'], closingAmount: payableSuppliers },
+    { itemCode: '312', itemNameVi: 'Người mua trả tiền trước ngắn hạn (Dư Có TK 131)', displayLevel: 3, accountSources: ['131'], closingAmount: customerAdvances },
+    ...(circular === 'TT99'
+      ? [{ itemCode: '319a', itemNameVi: 'Phải trả cổ tức, lợi nhuận (TK 332 — TT 99)', displayLevel: 3 as const, accountSources: ['332'], closingAmount: dividendsPayable }]
+      : []),
     { itemCode: '330', itemNameVi: 'II. Nợ dài hạn', displayLevel: 2, accountSources: ['341', '347'], closingAmount: longTermLiabilities },
     { itemCode: '400', itemNameVi: 'D. VỐN CHỦ SỞ HỮU', displayLevel: 1, isSubtotal: true, accountSources: ['411', '418', '419', '421'], closingAmount: code400 },
     { itemCode: '411', itemNameVi: '1. Vốn góp của chủ sở hữu', displayLevel: 2, accountSources: ['411'], closingAmount: charterCapital },

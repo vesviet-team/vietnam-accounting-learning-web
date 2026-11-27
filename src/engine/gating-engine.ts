@@ -144,3 +144,36 @@ export async function persistProgress(
 ): Promise<void> {
   await storage.saveLearnerProgress(progress);
 }
+
+/**
+ * Applies placement diagnostic fast-track unlocks while preserving the strict gating invariant:
+ * downstream days only unlock because prerequisite milestones (<= fastTrackMilestoneDay) hold a passing >= 70% score.
+ */
+export function applyPlacementFastTrack(
+  progress: LearnerProgress,
+  fastTrackMilestoneDay: 0 | 9 | 18
+): LearnerProgress {
+  if (fastTrackMilestoneDay === 0) {
+    return {
+      ...progress,
+      unlockedDays: computeUnlockedDays(progress),
+    };
+  }
+
+  const nextMilestoneScores: Record<number, number> = { ...(progress.milestoneScores || {}) };
+  for (const mDay of ALL_GATING_MILESTONES) {
+    if (mDay <= fastTrackMilestoneDay) {
+      nextMilestoneScores[mDay] = Math.max(nextMilestoneScores[mDay] ?? 0, PASSING_SCORE_THRESHOLD);
+    }
+  }
+
+  const updatedProgress: LearnerProgress = {
+    ...progress,
+    milestoneScores: nextMilestoneScores,
+    currentDay: Math.max(progress.currentDay || 1, fastTrackMilestoneDay + 1),
+    lastActiveDate: new Date().toISOString(),
+  };
+
+  updatedProgress.unlockedDays = computeUnlockedDays(updatedProgress);
+  return updatedProgress;
+}

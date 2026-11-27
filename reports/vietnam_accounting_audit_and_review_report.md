@@ -1,3 +1,5 @@
+> **[ARCHIVED — Historical Snapshot (2026-10-31)]**: Hồ sơ kiểm toán lịch sử trước các bản cập nhật TT 99/2025, TT 58/2026 và gói thuế 2026–2027. Nguồn chuẩn hiện hành xem tại `src/data/statutes-registry.ts` và `README.md`.
+
 # BÁO CÁO KIỂM TOÁN VÀ ĐÁNH GIÁ TOÀN DIỆN KHO MÃ VIETNAM ACCOUNTING LEARNING WEB
 ## (VIETNAMESE ACCOUNTING CURRICULUM, STANDARDS AUDIT AND PEDAGOGICAL REVIEW REPORT)
 

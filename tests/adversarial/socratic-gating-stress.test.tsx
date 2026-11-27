@@ -313,7 +313,7 @@ describe('CHALLENGER M2: Anti-Spoil Gating & Progression Empirical Stress Harnes
       const allHints = getAllScenarioHints();
       const scenarioKeys = Object.keys(allHints);
 
-      expect(scenarioKeys.length).toBe(6);
+      expect(scenarioKeys.length).toBe(10);
 
       scenarioKeys.forEach((key) => {
         const scenario = allHints[key];

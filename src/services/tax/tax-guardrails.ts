@@ -3,11 +3,11 @@
  * Vietnam Accounting Platform (Circular 200 & Circular 133)
  *
  * Implements:
- * 1. Non-Cash Payment Threshold Check (>= 20M VND) under Circular 69/2025/TT-BTC (replaces 219/2013) & Circular 20/2026/TT-BTC (replaces 78/2014, 96/2015)
+ * 1. Non-Cash Payment Threshold Check (>= 5M VND effective 01/07/2025 under VAT Law 48/2024, Decree 181/2025, Circular 69/2025 & Decree 320/2025, Circular 20/2026; legacy >= 20M VND before 01/07/2025)
  * 2. Vendor Tax Status Evaluation (Status 00 Active vs 03 Suspended vs 04 Runaway) under Decree 254/2026/ND-CP
  * 3. CIT Schedule B4 (Chỉ tiêu B4 - Chi phí không được trừ) calculation & CIT Tax Adjustment Engine
- * 4. FCT (Thuế nhà thầu) under Circular 89/2026/TT-BTC (effective 01/07/2026, replaces TT 103/2014/TT-BTC)
- * 5. PIT family deduction (giảm trừ gia cảnh 15.5M/6.2M) from tax year 2026 under Resolution 110/2025/UBTVQH15
+ * 4. FCT (Thuế nhà thầu) under Circular 89/2026/TT-BTC (effective 01/07/2026, Clause 3 Art 99 repeals TT 103/2014/TT-BTC)
+ * 5. PIT family deduction (15.5M/6.2M) + 5-bracket progressive tax (Law 109/2025/QH15) + Social Insurance reference level (Law 41/2024/QH15 & Decree 161/2026)
  * 6. SME 30% CIT/PIT reduction for tax years 2026-2027 under Decree 398/2026/ND-CP (revenue <= 10B VND)
  * 7. VAT 2% reduction window (8% rate until 31/12/2026, back to 10% from 01/01/2027) under Decree 174/2025/ND-CP
  */
@@ -17,16 +17,15 @@ export const NON_CASH_THRESHOLD_VAT_LAW_2024 = 5_000_000;
 export const STANDARD_CIT_RATE = 0.20;
 
 export const STATUTORY_BASIS_NON_CASH =
-  'Khoản 1 Điều 15 Thông tư 69/2025/TT-BTC (hiệu lực 01/07/2025, thay thế Thông tư 219/2013/TT-BTC) và Điều 4 Thông tư 20/2026/TT-BTC (hiệu lực 12/03/2026, thay thế Thông tư 78/2014/TT-BTC, Thông tư 96/2015/TT-BTC) quy định hóa đơn từ 20 triệu đồng trở lên (đã bao gồm thuế GTGT) bắt buộc phải có chứng từ thanh toán không dùng tiền mặt để được khấu trừ thuế GTGT và tính chi phí hợp lý khi xác định thuế TNDN.';
+  'Ngưỡng lịch sử trước 01/07/2025 theo Khoản 1 Điều 15 Thông tư 219/2013/TT-BTC và Điều 4 Thông tư 96/2015/TT-BTC (sửa đổi Thông tư 78/2014/TT-BTC): hóa đơn từ 20 triệu đồng trở lên bắt buộc thanh toán không dùng tiền mặt. Lưu ý: từ 01/07/2025 (Luật Thuế GTGT 48/2024/QH15, NĐ 181/2025/NĐ-CP, TT 69/2025/TT-BTC) và kỳ TNDN 2025+ (Luật Thuế TNDN 67/2025/QH15, NĐ 320/2025/NĐ-CP, TT 20/2026/TT-BTC), ngưỡng bắt buộc đã hạ xuống còn từ 5 triệu đồng trở lên.';
 
 export const STATUTORY_BASIS_VAT_LAW_2024 =
-  'Điểm b Khoản 2 Điều 14 Luật Thuế giá trị gia tăng số 48/2024/QH15 (hiệu lực từ 01/07/2025) và Nghị định hướng dẫn thi hành';
+  'Điểm b Khoản 2 Điều 14 Luật Thuế giá trị gia tăng số 48/2024/QH15, Nghị định 181/2025/NĐ-CP, Thông tư 69/2025/TT-BTC (hiệu lực 01/07/2025) và Luật Thuế TNDN số 67/2025/QH15, Nghị định 320/2025/NĐ-CP, Thông tư 20/2026/TT-BTC (kỳ tính thuế 2025 trở đi)';
 
-// TT 89/2026/TT-BTC thay thế TT 103/2014/TT-BTC từ 01/07/2026. Bảng tỷ lệ % tính trên DOANH THU giữ nguyên
-// (phân phối 1%/1%, dịch vụ 5%/5%, xây dựng có NM 3%/2%, sản xuất-vận tải 3%/2%, tiền lãi 5%/5%).
-// Tờ khai mới: 01/NTNN (kê khai), 02/NTNN (quyết toán).
+// Khoản 3 Điều 99 TT 89/2026/TT-BTC bãi bỏ TT 103/2014/TT-BTC từ 01/07/2026. Thủ tục, hồ sơ khai thuế nhà thầu
+// (01/NTNN, 02/NTNN) áp dụng theo TT 89/2026/TT-BTC; tỷ lệ % tính thuế GTGT/TNDN thực hiện đồng bộ theo Luật Thuế GTGT 48/2024 & Luật Thuế TNDN 67/2025.
 export const STATUTORY_BASIS_FCT_89_2026 =
-  'Điều 12 và Điều 13 Thông tư 89/2026/TT-BTC (hiệu lực 01/07/2026, thay thế Thông tư 103/2014/TT-BTC) hướng dẫn thực hiện nghĩa vụ thuế áp dụng đối với tổ chức, cá nhân nước ngoài kinh doanh tại Việt Nam (Thuế nhà thầu - FCT). Tỷ lệ % tính trên doanh thu giữ nguyên; tờ khai mới 01/NTNN và tờ quyết toán 02/NTNN';
+  'Khoản 3 Điều 99 Thông tư 89/2026/TT-BTC (hiệu lực 01/07/2026, bãi bỏ Thông tư 103/2014/TT-BTC) hướng dẫn quản lý thuế và hồ sơ khai thuế nhà thầu nước ngoài (01/NTNN, 02/NTNN), kết hợp chính sách thuế tại Luật Thuế GTGT 48/2024/QH15 và Luật Thuế TNDN 67/2025/QH15';
 
 /** @deprecated Dùng STATUTORY_BASIS_FCT_89_2026 - TT 103/2014/TT-BTC đã bị thay thế từ 01/07/2026 */
 export const STATUTORY_BASIS_FCT_103 = STATUTORY_BASIS_FCT_89_2026;
@@ -284,7 +283,7 @@ export function evaluateNonCashRuleVatLaw2024(
       citDeductible: false,
       statutoryBasis: STATUTORY_BASIS_VAT_LAW_2024,
       explanationVi:
-        'Theo Luật Thuế GTGT số 48/2024/QH15 (hiệu lực từ 01/07/2025) và Nghị định hướng dẫn, hóa đơn mua hàng hóa, dịch vụ từ 5.000.000 VNĐ trở lên thanh toán bằng tiền mặt vi phạm điều kiện thanh toán không dùng tiền mặt. Không được khấu trừ thuế GTGT đầu vào (TK 133).',
+        'Theo Luật Thuế GTGT số 48/2024/QH15, NĐ 181/2025/NĐ-CP, TT 69/2025/TT-BTC (từ 01/07/2025) và Luật Thuế TNDN số 67/2025/QH15, NĐ 320/2025/NĐ-CP, TT 20/2026/TT-BTC (từ kỳ 2025), hóa đơn mua hàng hóa, dịch vụ từ 5.000.000 VNĐ trở lên thanh toán bằng tiền mặt vi phạm điều kiện thanh toán không dùng tiền mặt. Không được khấu trừ thuế GTGT đầu vào (TK 133) VÀ không được tính vào chi phí được trừ TNDN (phải điều chỉnh tăng tại Chỉ tiêu B4 Tờ khai 03/TNDN).',
       totalAmount,
       paymentMethod,
       threshold: NON_CASH_THRESHOLD_VAT_LAW_2024,
@@ -298,12 +297,38 @@ export function evaluateNonCashRuleVatLaw2024(
     statutoryBasis: STATUTORY_BASIS_VAT_LAW_2024,
     explanationVi:
       totalAmount >= NON_CASH_THRESHOLD_VAT_LAW_2024
-        ? 'Hóa đơn từ 5.000.000 VNĐ trở lên đã thanh toán không dùng tiền mặt theo đúng quy định của Luật Thuế GTGT số 48/2024/QH15.'
-        : 'Hóa đơn dưới 5.000.000 VNĐ đáp ứng điều kiện theo ngưỡng mới của Luật Thuế GTGT 2024.',
+        ? 'Hóa đơn từ 5.000.000 VNĐ trở lên đã thanh toán không dùng tiền mặt, đủ điều kiện khấu trừ thuế GTGT đầu vào và tính chi phí được trừ TNDN theo quy định hiện hành.'
+        : 'Hóa đơn dưới 5.000.000 VNĐ đáp ứng điều kiện thanh toán bằng tiền mặt hoặc chuyển khoản theo Luật Thuế GTGT 48/2024/QH15 và NĐ 320/2025/NĐ-CP.',
     totalAmount,
     paymentMethod,
     threshold: NON_CASH_THRESHOLD_VAT_LAW_2024,
   };
+}
+
+function normalizeDateToIso(dateStr: string): string {
+  const trimmed = (dateStr || '').trim();
+  const ddmmyyyy = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (ddmmyyyy) {
+    return `${ddmmyyyy[3]}-${ddmmyyyy[2]}-${ddmmyyyy[1]}`;
+  }
+  return trimmed || '2026-01-01';
+}
+
+/**
+ * Date-aware non-cash payment check:
+ * - From 2025-07-01 onwards: mandatory non-cash threshold is >= 5,000,000 VND (VAT Law 48/2024 & CIT Decree 320/2025).
+ * - Before 2025-07-01: historical >= 20,000,000 VND threshold (Circular 219/2013 & Circular 96/2015).
+ */
+export function evaluateNonCashRuleByDate(
+  totalAmount: number,
+  paymentMethod: string,
+  invoiceDate: string = '2026-01-01'
+): NonCashCheckResult {
+  const isoDate = normalizeDateToIso(invoiceDate);
+  if (isoDate >= '2025-07-01') {
+    return evaluateNonCashRuleVatLaw2024(totalAmount, paymentMethod);
+  }
+  return evaluateNonCashRule(totalAmount, paymentMethod);
 }
 
 export interface FctCalculationInput {
@@ -460,6 +485,167 @@ export function evaluatePitDeduction(
     taxableMonthlyIncome,
     statutoryBasis,
     explanationVi,
+  };
+}
+
+// =========================================================================
+// 6B. 2026 PROGRESSIVE 5-BRACKET PIT & SOCIAL INSURANCE REFERENCE LEVEL
+//     Luật Thuế TNCN 109/2025/QH15 + Luật BHXH 41/2024/QH15 + NĐ 161/2026/NĐ-CP
+// =========================================================================
+
+/** Mức tham chiếu BHXH từ 01/01/2026 đến 30/06/2026 (bằng mức lương cơ sở cũ 2.340.000 VNĐ; trần 20x = 46.800.000 VNĐ) */
+export const SOCIAL_INSURANCE_REFERENCE_LEVEL_H1_2026 = 2_340_000;
+
+/** Mức tham chiếu BHXH từ 01/07/2026 theo NĐ 161/2026/NĐ-CP (2.530.000 VNĐ; trần 20x = 50.600.000 VNĐ) */
+export const SOCIAL_INSURANCE_REFERENCE_LEVEL_H2_2026 = 2_530_000;
+
+export const EMPLOYEE_INSURANCE_RATES = {
+  bhxh: 0.08,
+  bhyt: 0.015,
+  bhtn: 0.01,
+  total: 0.105,
+} as const;
+
+export interface PitBracket {
+  bracket: number;
+  upTo: number;
+  rate: number;
+}
+
+/** Biểu thuế lũy tiến 5 bậc theo Luật Thuế TNCN 109/2025/QH15 (áp dụng kỳ tính thuế 2026+) */
+export const PIT_5_BRACKETS_2026: readonly PitBracket[] = [
+  { bracket: 1, upTo: 10_000_000, rate: 0.05 },
+  { bracket: 2, upTo: 30_000_000, rate: 0.10 },
+  { bracket: 3, upTo: 60_000_000, rate: 0.20 },
+  { bracket: 4, upTo: 100_000_000, rate: 0.30 },
+  { bracket: 5, upTo: Infinity, rate: 0.35 },
+] as const;
+
+export interface ProgressivePitResult {
+  taxableMonthlyIncome: number;
+  pitAmount: number;
+  marginalRate: number;
+  breakdown: Array<{ bracket: number; taxableSlice: number; rate: number; tax: number }>;
+}
+
+/**
+ * Computes monthly PIT on already-reduced taxable income under the 5-bracket tariff (Law 109/2025/QH15).
+ */
+export function calculateProgressivePit2026(taxableMonthlyIncome: number): ProgressivePitResult {
+  const taxable = Math.max(0, Number(taxableMonthlyIncome) || 0);
+  if (taxable === 0) {
+    return { taxableMonthlyIncome: 0, pitAmount: 0, marginalRate: 0, breakdown: [] };
+  }
+
+  let prevCap = 0;
+  let totalTax = 0;
+  let marginalRate = 0.05;
+  const breakdown: ProgressivePitResult['breakdown'] = [];
+
+  for (const tier of PIT_5_BRACKETS_2026) {
+    if (taxable <= prevCap) break;
+    const upper = tier.upTo === Infinity ? taxable : Math.min(taxable, tier.upTo);
+    const slice = Math.max(0, upper - prevCap);
+    const tax = slice * tier.rate;
+    totalTax += tax;
+    marginalRate = tier.rate;
+    breakdown.push({ bracket: tier.bracket, taxableSlice: slice, rate: tier.rate, tax: Math.round(tax) });
+    prevCap = tier.upTo;
+  }
+
+  return {
+    taxableMonthlyIncome: taxable,
+    pitAmount: Math.round(totalTax),
+    marginalRate,
+    breakdown,
+  };
+}
+
+export interface GrossToNetPit2026Input {
+  monthlyGrossSalary: number;
+  dependents?: number;
+  asOfDate?: string;
+  regionalMinWage?: number;
+  insuranceSalaryBase?: number;
+}
+
+export interface GrossToNetPit2026Result {
+  monthlyGrossSalary: number;
+  dependents: number;
+  asOfDate: string;
+  referenceLevel: number;
+  bhxhBhytCap: number;
+  bhtnCap: number;
+  bhxhBhytBase: number;
+  bhtnBase: number;
+  employeeInsuranceTotal: number;
+  selfDeduction: number;
+  dependentDeduction: number;
+  totalFamilyDeduction: number;
+  taxableMonthlyIncome: number;
+  pitAmount: number;
+  netSalary: number;
+  marginalRate: number;
+  breakdown: ProgressivePitResult['breakdown'];
+  statutoryBasis: string;
+}
+
+/**
+ * Full 2026 Gross-to-Net PIT calculator combining:
+ * - Employee mandatory insurance 10.5% with 20x reference level cap (Law 41/2024/QH15 & ND 161/2026/ND-CP)
+ * - Family deductions 15.5M / 6.2M (NQ 110/2025/UBTVQH15)
+ * - 5-bracket progressive PIT tariff (Law 109/2025/QH15)
+ */
+export function calculateGrossToNetPit2026(input: GrossToNetPit2026Input): GrossToNetPit2026Result {
+  const gross = Math.max(0, Number(input.monthlyGrossSalary) || 0);
+  const dependents = Math.max(0, Math.floor(Number(input.dependents) || 0));
+  const asOfDate = normalizeDateToIso(input.asOfDate || '2026-07-01');
+  const regionalMinWage = Math.max(0, Number(input.regionalMinWage) || 4_960_000);
+  const salaryForInsurance =
+    input.insuranceSalaryBase !== undefined ? Math.max(0, Number(input.insuranceSalaryBase) || 0) : gross;
+
+  const referenceLevel =
+    asOfDate >= '2026-07-01'
+      ? SOCIAL_INSURANCE_REFERENCE_LEVEL_H2_2026
+      : SOCIAL_INSURANCE_REFERENCE_LEVEL_H1_2026;
+  const bhxhBhytCap = 20 * referenceLevel;
+  const bhtnCap = 20 * regionalMinWage;
+
+  const bhxhBhytBase = Math.min(salaryForInsurance, bhxhBhytCap);
+  const bhtnBase = Math.min(salaryForInsurance, bhtnCap);
+  const employeeInsuranceTotal = Math.round(
+    bhxhBhytBase * (EMPLOYEE_INSURANCE_RATES.bhxh + EMPLOYEE_INSURANCE_RATES.bhyt) +
+      bhtnBase * EMPLOYEE_INSURANCE_RATES.bhtn
+  );
+
+  const familyDeductions = evaluatePitDeduction(gross, dependents, asOfDate);
+  const taxableMonthlyIncome = Math.max(
+    0,
+    gross - employeeInsuranceTotal - familyDeductions.totalMonthlyDeduction
+  );
+  const pit = calculateProgressivePit2026(taxableMonthlyIncome);
+  const netSalary = Math.max(0, gross - employeeInsuranceTotal - pit.pitAmount);
+
+  return {
+    monthlyGrossSalary: gross,
+    dependents,
+    asOfDate,
+    referenceLevel,
+    bhxhBhytCap,
+    bhtnCap,
+    bhxhBhytBase,
+    bhtnBase,
+    employeeInsuranceTotal,
+    selfDeduction: familyDeductions.selfDeduction,
+    dependentDeduction: familyDeductions.dependentDeduction,
+    totalFamilyDeduction: familyDeductions.totalMonthlyDeduction,
+    taxableMonthlyIncome,
+    pitAmount: pit.pitAmount,
+    netSalary,
+    marginalRate: pit.marginalRate,
+    breakdown: pit.breakdown,
+    statutoryBasis:
+      'Luật Thuế TNCN 109/2025/QH15 (biểu 5 bậc), NQ 110/2025/UBTVQH15 (giảm trừ 15,5tr/6,2tr), Thông tư 87/2026/TT-BTC; Luật BHXH 41/2024/QH15 & NĐ 161/2026/NĐ-CP (mức tham chiếu 2,34tr H1/2026 -> 2,53tr từ 01/07/2026)',
   };
 }
 
@@ -622,5 +808,77 @@ export function evaluateVatReductionWindow(asOfDate: string): VatReductionWindow
     householdBusinessGoodsRate: 0.01,
     warningVi,
     statutoryBasis: STATUTORY_BASIS_VAT_RATE_REDUCTION,
+  };
+}
+
+// =========================================================================
+// 9. TIERED CIT 2026-2027 (LUẬT THUẾ TNDN 67/2025/QH15 ĐIỀU 10 + NĐ 398/2026)
+// =========================================================================
+
+export const CIT_TIER_1_REVENUE_CAP = 3_000_000_000;
+export const CIT_TIER_2_REVENUE_CAP = 50_000_000_000;
+export const CIT_TIER_1_RATE = 0.15;
+export const CIT_TIER_2_RATE = 0.17;
+
+export const STATUTORY_BASIS_TIERED_CIT_2025 =
+  'Điều 10 Luật Thuế TNDN số 67/2025/QH15, Nghị định 320/2025/NĐ-CP & Thông tư 20/2026/TT-BTC (15% với tổng DT ≤ 3 tỷ; 17% với DT > 3–50 tỷ; 20% phổ thông) kết hợp NĐ 398/2026/NĐ-CP (giảm 30% số thuế TNDN phải nộp kỳ 2026–2027 cho DT ≤ 10 tỷ)';
+
+export interface TieredCit2026Input {
+  annualRevenue: number;
+  taxableIncome: number;
+  taxYear?: number;
+}
+
+export interface TieredCit2026Result {
+  annualRevenue: number;
+  taxableIncome: number;
+  taxYear: number;
+  tierRate: 0.15 | 0.17 | 0.20;
+  tierLabelVi: string;
+  citBeforeReduction: number;
+  smeReduction: SmeTaxReductionResult;
+  reductionAmount: number;
+  finalCitPayable: number;
+  statutoryBasis: string;
+}
+
+/**
+ * Calculates Corporate Income Tax under tiered rates (15% / 17% / 20%, Law 67/2025 Art. 10)
+ * combined with the 30% SME reduction for 2026-2027 (Decree 398/2026/ND-CP when revenue <= 10B).
+ */
+export function calculateTieredCit2026(input: TieredCit2026Input): TieredCit2026Result {
+  const annualRevenue = Math.max(0, Number(input.annualRevenue) || 0);
+  const taxableIncome = Math.max(0, Number(input.taxableIncome) || 0);
+  const taxYear = input.taxYear !== undefined ? Math.floor(Number(input.taxYear) || 0) : 2026;
+
+  let tierRate: 0.15 | 0.17 | 0.20 = 0.20;
+  let tierLabelVi = 'Thuế suất phổ thông 20% (Tổng doanh thu năm > 50 tỷ đồng)';
+
+  if (annualRevenue <= CIT_TIER_1_REVENUE_CAP) {
+    tierRate = 0.15;
+    tierLabelVi = 'Thuế suất ưu đãi 15% (DN nhỏ có tổng doanh thu năm ≤ 3 tỷ đồng)';
+  } else if (annualRevenue <= CIT_TIER_2_REVENUE_CAP) {
+    tierRate = 0.17;
+    tierLabelVi = 'Thuế suất ưu đãi 17% (DN vừa có tổng doanh thu năm > 3 tỷ đến 50 tỷ đồng)';
+  }
+
+  const citBeforeReduction = Math.round(taxableIncome * tierRate);
+  const smeReduction = evaluateSmeTaxReduction(annualRevenue, taxYear);
+  const reductionAmount = smeReduction.isEligible
+    ? Math.round(citBeforeReduction * SME_TAX_REDUCTION_RATE)
+    : 0;
+  const finalCitPayable = Math.max(0, citBeforeReduction - reductionAmount);
+
+  return {
+    annualRevenue,
+    taxableIncome,
+    taxYear,
+    tierRate,
+    tierLabelVi,
+    citBeforeReduction,
+    smeReduction,
+    reductionAmount,
+    finalCitPayable,
+    statutoryBasis: STATUTORY_BASIS_TIERED_CIT_2025,
   };
 }

@@ -197,6 +197,113 @@ export const PRACTICE_SCENARIOS: PracticeScenario[] = [
     ],
   },
   {
+    id: 'scen-tt99-215',
+    titleVi: 'Mua gia súc sinh sản ghi nhận Tài sản sinh học (TT 99/2025)',
+    categoryVi: 'TT 99/2025',
+    descriptionVi:
+      'Doanh nghiệp nông nghiệp công nghệ cao chi tiền gửi ngân hàng 120.000.000 VNĐ mua đàn bò sữa sinh sản đủ tiêu chuẩn ghi nhận Tài sản sinh học theo Thông tư 99/2025/TT-BTC.',
+    statutoryBasis: 'Thông tư 99/2025/TT-BTC (bổ sung TK 215 - Tài sản sinh học, hiệu lực 01/01/2026)',
+    regimeNoteVi: 'TK 215 là tài khoản mới trong TT 99/2025/TT-BTC phản ánh tài sản sinh học',
+    rows: [
+      {
+        accountCode: '215',
+        accountNameVi: 'Tài sản sinh học',
+        debitAmount: 120000000,
+        creditAmount: 0,
+        noteVi: 'Ghi tăng nguyên giá tài sản sinh học',
+      },
+      {
+        accountCode: '1121',
+        accountNameVi: 'Tiền gửi không kỳ hạn (VNĐ)',
+        debitAmount: 0,
+        creditAmount: 120000000,
+        noteVi: 'Chuyển khoản thanh toán mua tài sản sinh học',
+      },
+    ],
+  },
+  {
+    id: 'scen-tt99-2414',
+    titleVi: 'Tập hợp chi phí nâng cấp, cải tạo dây chuyền sản xuất (TT 99/2025)',
+    categoryVi: 'TT 99/2025',
+    descriptionVi:
+      'Doanh nghiệp thuê nhà thầu nâng cấp, cải tạo dây chuyền sản xuất (chưa thanh toán): Giá trị chưa thuế 80.000.000 VNĐ, thuế GTGT 10% (8.000.000 VNĐ). Hạch toán tách riêng trên TK 2414 theo TT 99/2025.',
+    statutoryBasis: 'Thông tư 99/2025/TT-BTC (bổ sung TK 2414 - Nâng cấp, cải tạo TSCĐ)',
+    regimeNoteVi: 'TT 99/2025 bổ sung tiểu khoản 2414 để tách chi phí nâng cấp, cải tạo TSCĐ',
+    rows: [
+      {
+        accountCode: '2414',
+        accountNameVi: 'Nâng cấp, cải tạo TSCĐ',
+        debitAmount: 80000000,
+        creditAmount: 0,
+        noteVi: 'Tập hợp chi phí nâng cấp dây chuyền sản xuất',
+      },
+      {
+        accountCode: '1332',
+        accountNameVi: 'Thuế GTGT được khấu trừ của TSCĐ',
+        debitAmount: 8000000,
+        creditAmount: 0,
+        noteVi: 'Thuế GTGT đầu vào 10% dự án nâng cấp TSCĐ',
+      },
+      {
+        accountCode: '331',
+        accountNameVi: 'Phải trả cho người bán',
+        debitAmount: 0,
+        creditAmount: 88000000,
+        noteVi: 'Công nợ phải trả nhà thầu nâng cấp',
+      },
+    ],
+  },
+  {
+    id: 'scen-tt99-332',
+    titleVi: 'Công bố chia cổ tức bằng tiền cho cổ đông (TT 99/2025)',
+    categoryVi: 'TT 99/2025',
+    descriptionVi:
+      'Đại hội đồng cổ đông thông qua nghị quyết chia cổ tức bằng tiền từ lợi nhuận sau thuế chưa phân phối năm nay số tiền 150.000.000 VNĐ. Ghi nhận vào TK 332 (tách riêng từ TK 338 cũ) theo TT 99/2025.',
+    statutoryBasis: 'Thông tư 99/2025/TT-BTC (bổ sung TK 332 - Phải trả cổ tức, lợi nhuận)',
+    regimeNoteVi: 'Từ 01/01/2026 theo TT 99/2025, cổ tức phải trả hạch toán riêng vào TK 332',
+    rows: [
+      {
+        accountCode: '4212',
+        accountNameVi: 'Lợi nhuận sau thuế chưa phân phối năm nay',
+        debitAmount: 150000000,
+        creditAmount: 0,
+        noteVi: 'Trích lợi nhuận sau thuế chia cổ tức cho cổ đông',
+      },
+      {
+        accountCode: '332',
+        accountNameVi: 'Phải trả cổ tức, lợi nhuận',
+        debitAmount: 0,
+        creditAmount: 150000000,
+        noteVi: 'Ghi nhận nghĩa vụ cổ tức phải trả cổ đông',
+      },
+    ],
+  },
+  {
+    id: 'scen-tt99-82112',
+    titleVi: 'Trích chi phí thuế TNDN bổ sung Thuế tối thiểu toàn cầu QDMTT (TT 99/2025)',
+    categoryVi: 'TT 99/2025',
+    descriptionVi:
+      'Công ty con thuộc tập đoàn đa quốc gia (doanh thu hợp nhất ≥ 750 triệu EUR) xác định thuế TNDN bổ sung tối thiểu nội địa đạt chuẩn (QDMTT 15%) phải nộp thêm là 250.000.000 VNĐ.',
+    statutoryBasis: 'Thông tư 99/2025/TT-BTC (TK 82112) & Nghị định 236/2025/NĐ-CP (hướng dẫn NQ 107/2023/QH15)',
+    regimeNoteVi: 'TK 82112 phản ánh riêng chi phí thuế TNDN bổ sung theo thuế tối thiểu toàn cầu',
+    rows: [
+      {
+        accountCode: '82112',
+        accountNameVi: 'Chi phí thuế TNDN bổ sung theo thuế tối thiểu toàn cầu',
+        debitAmount: 250000000,
+        creditAmount: 0,
+        noteVi: 'Ghi nhận chi phí thuế TNDN bổ sung QDMTT 15%',
+      },
+      {
+        accountCode: '3334',
+        accountNameVi: 'Thuế thu nhập doanh nghiệp',
+        debitAmount: 0,
+        creditAmount: 250000000,
+        noteVi: 'Thuế TNDN bổ sung phải nộp NSNN',
+      },
+    ],
+  },
+  {
     id: 'scen-custom',
     titleVi: 'Nghiệp vụ tự do (Tự tạo bút toán)',
     categoryVi: 'Tùy chỉnh',

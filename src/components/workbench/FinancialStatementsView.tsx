@@ -21,6 +21,7 @@ import {
   IncomeStatementReport,
   CashFlowReport,
 } from '@/services/financial-statements';
+import { EducationalDisclaimerBanner } from '@/components/common/EducationalDisclaimerBanner';
 
 export interface FinancialStatementsViewProps {
   currentRegime?: AccountingRegime;
@@ -35,15 +36,17 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
   onNavigateToJournalizer,
   initialLedger,
 }) => {
-  const [selectedCircular, setSelectedCircular] = useState<'TT200' | 'TT133' | 'TT99'>(
-    // CIRCULAR_58 (TT 58/2026 — DN siêu nhỏ) tạm đối chiếu theo mẫu TT133;
-    // sẽ chuyển sang mẫu B01-DNSN riêng của TT 58 khi có văn bản đầy đủ.
-    currentRegime === 'CIRCULAR_133' || currentRegime === 'CIRCULAR_58'
-      ? 'TT133'
-      : currentRegime === 'CIRCULAR_99'
-      ? 'TT99'
-      : 'TT200'
+  const mapRegimeToCircular = (regime: AccountingRegime): 'TT200' | 'TT133' | 'TT99' | 'TT58' => {
+    if (regime === 'CIRCULAR_58') return 'TT58';
+    if (regime === 'CIRCULAR_133') return 'TT133';
+    if (regime === 'CIRCULAR_99') return 'TT99';
+    return 'TT200';
+  };
+
+  const [selectedCircular, setSelectedCircular] = useState<'TT200' | 'TT133' | 'TT99' | 'TT58'>(
+    () => mapRegimeToCircular(currentRegime)
   );
+  const [microTaxMethod, setMicroTaxMethod] = useState<'INCOME_BASED' | 'REVENUE_PERCENT'>('INCOME_BASED');
   const [activeStatement, setActiveStatement] = useState<'B01' | 'B02' | 'B03'>('B01');
   const [ledgerSource, setLedgerSource] = useState<'DAY_27' | 'JOURNALIZER' | 'CUSTOM'>(
     initialLedger ? 'CUSTOM' : 'DAY_27'
@@ -55,21 +58,23 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
 
   // Synchronize when currentRegime changes from outside
   useEffect(() => {
-    setSelectedCircular(
-      currentRegime === 'CIRCULAR_133' || currentRegime === 'CIRCULAR_58'
-        ? 'TT133'
-        : currentRegime === 'CIRCULAR_99'
-        ? 'TT99'
-        : 'TT200'
-    );
+    setSelectedCircular(mapRegimeToCircular(currentRegime));
   }, [currentRegime]);
 
+  useEffect(() => {
+    if (selectedCircular === 'TT58' && activeStatement === 'B03') {
+      setActiveStatement('B01');
+    }
+  }, [selectedCircular, activeStatement]);
+
   // Handle manual circular toggle
-  const handleToggleCircular = (circular: 'TT200' | 'TT133' | 'TT99') => {
+  const handleToggleCircular = (circular: 'TT200' | 'TT133' | 'TT99' | 'TT58') => {
     setSelectedCircular(circular);
     if (onRegimeChange) {
       onRegimeChange(
-        circular === 'TT133'
+        circular === 'TT58'
+          ? 'CIRCULAR_58'
+          : circular === 'TT133'
           ? 'CIRCULAR_133'
           : circular === 'TT99'
           ? 'CIRCULAR_99'
@@ -106,12 +111,7 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
 
   // Generate Reports
   const balanceSheet: BalanceSheetReport = useMemo(() => {
-    // TT99 (Circular 99/2025) inherits the TT200 account chart, so the engine keeps
-    // TT200 math for TT99 while still tagging report.circular === 'TT99'.
-    return generateBalanceSheet(
-      ledgerAccounts,
-      selectedCircular === 'TT133' ? 'TT133' : selectedCircular === 'TT99' ? 'TT99' : 'TT200'
-    );
+    return generateBalanceSheet(ledgerAccounts, selectedCircular);
   }, [ledgerAccounts, selectedCircular]);
 
   const incomeStatement: IncomeStatementReport = useMemo(() => {
@@ -119,8 +119,8 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
   }, [ledgerAccounts]);
 
   const cashFlowStatement: CashFlowReport = useMemo(() => {
-    return generateCashFlowStatement(ledgerAccounts);
-  }, [ledgerAccounts]);
+    return generateCashFlowStatement(ledgerAccounts, 'Năm 2026', selectedCircular);
+  }, [ledgerAccounts, selectedCircular]);
 
   const formatted270 = formatCurrencyVnd(balanceSheet.assets.totalAssets);
   const formatted440 = formatCurrencyVnd(balanceSheet.resources.totalResources);
@@ -157,7 +157,7 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
                 type="button"
                 onClick={() => handleToggleCircular('TT200')}
                 className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                  selectedCircular === 'TT200' && currentRegime !== 'CIRCULAR_58'
+                  selectedCircular === 'TT200'
                     ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
@@ -168,7 +168,7 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
                 type="button"
                 onClick={() => handleToggleCircular('TT133')}
                 className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                  selectedCircular === 'TT133' && currentRegime !== 'CIRCULAR_58'
+                  selectedCircular === 'TT133'
                     ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-sm'
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
@@ -186,22 +186,18 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
               >
                 Thông tư 99/2025
               </button>
-              {onRegimeChange && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCircular('TT133');
-                    onRegimeChange('CIRCULAR_58');
-                  }}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                    currentRegime === 'CIRCULAR_58'
-                      ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  Thông tư 58/2026
-                </button>
-              )}
+              <button
+                type="button"
+                data-testid="toggle-circular-58"
+                onClick={() => handleToggleCircular('TT58')}
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                  selectedCircular === 'TT58'
+                    ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                Thông tư 58/2026
+              </button>
             </div>
           </div>
         </div>
@@ -211,7 +207,7 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-2">
               <span>Hệ Thống Báo Cáo Tài Chính Chuẩn Mực</span>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                VAS & {currentRegime === 'CIRCULAR_58' ? 'TT58 (Mẫu DNSN)' : selectedCircular}
+                VAS &amp; {selectedCircular === 'TT58' ? 'TT58 (B01-DNSN & B02-DNSN)' : selectedCircular}
               </span>
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -244,6 +240,68 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
             </button>
           </div>
         </div>
+
+        <EducationalDisclaimerBanner />
+
+        {selectedCircular === 'TT58' && (
+          <div
+            data-testid="tt58-ledgers-guide"
+            className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                Chế độ Doanh nghiệp Siêu nhỏ — Thông tư 58/2026/TT-BTC (chỉ 2 mẫu B01-DNSN &amp; B02-DNSN, không dùng B03-DN)
+              </div>
+              <div className="flex items-center p-0.5 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800">
+                <button
+                  type="button"
+                  data-testid="tt58-method-income"
+                  onClick={() => setMicroTaxMethod('INCOME_BASED')}
+                  className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors ${
+                    microTaxMethod === 'INCOME_BASED'
+                      ? 'bg-amber-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Tính TNDN theo thu nhập
+                </button>
+                <button
+                  type="button"
+                  data-testid="tt58-method-revenue-pct"
+                  onClick={() => setMicroTaxMethod('REVENUE_PERCENT')}
+                  className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors ${
+                    microTaxMethod === 'REVENUE_PERCENT'
+                      ? 'bg-amber-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Nộp thuế theo % doanh thu
+                </button>
+              </div>
+            </div>
+
+            {microTaxMethod === 'REVENUE_PERCENT' && (
+              <div
+                data-testid="tt58-bctc-exempt-banner"
+                className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-xs text-amber-950 dark:text-amber-100"
+              >
+                <strong>Miễn nộp BCTC (TT 58/2026/TT-BTC):</strong> Doanh nghiệp siêu nhỏ nộp thuế GTGT và TNDN theo tỷ lệ % trên doanh thu chỉ cần ghi 1 quyển sổ duy nhất <strong>S1-DNSN</strong> (Sổ doanh thu bán hàng hóa, dịch vụ) và <strong>KHÔNG bắt buộc lập/nộp BCTC (B01-DNSN, B02-DNSN)</strong>. Bảng dưới đây mang tính đối chiếu tham khảo.
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+              <div className="p-2 rounded bg-white/80 dark:bg-slate-900/60 border border-amber-200/70 dark:border-amber-900">
+                <strong>S1-DNSN:</strong> Sổ doanh thu bán hàng hóa, dịch vụ (% doanh thu)
+              </div>
+              <div className="p-2 rounded bg-white/80 dark:bg-slate-900/60 border border-amber-200/70 dark:border-amber-900">
+                <strong>S2a–S2d-DNSN:</strong> Doanh thu (S2a), Chi phí (S2b), Vật tư HH (S2c), Tiền (S2d)
+              </div>
+              <div className="p-2 rounded bg-white/80 dark:bg-slate-900/60 border border-amber-200/70 dark:border-amber-900">
+                <strong>S3a–S3b &amp; S4a–S4d-DNSN:</strong> GTGT khấu trừ (S3a/S3b), Công nợ (S4a), TSCĐ (S4b), Thuế khác (S4c), VCSH (S4d)
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Status Feedback Toast */}
         {statusFeedback && (
@@ -354,7 +412,7 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
           }`}
         >
           <Scale className="w-4 h-4" />
-          <span>B01-DN: Bảng Cân Đối Kế Toán</span>
+          <span>{selectedCircular === 'TT58' ? 'B01-DNSN: Tình Hình Tài Chính DN Siêu Nhỏ' : 'B01-DN: Bảng Cân Đối Kế Toán'}</span>
         </button>
 
         <button
@@ -367,22 +425,24 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          <span>B02-DN: Báo Cáo Kết Quả Kinh Doanh</span>
+          <span>{selectedCircular === 'TT58' ? 'B02-DNSN: Kết Quả Kinh Doanh DN Siêu Nhỏ' : 'B02-DN: Báo Cáo Kết Quả Kinh Doanh'}</span>
         </button>
 
-        <button
-          type="button"
-          data-testid="subtab-b03"
-          onClick={() => setActiveStatement('B03')}
-          className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all ${
-            activeStatement === 'B03'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 border border-slate-200 dark:border-slate-800'
-          }`}
-        >
-          <FileSpreadsheet className="w-4 h-4" />
-          <span>B03-DN: Báo Cáo Lưu Chuyển Tiền Tệ</span>
-        </button>
+        {selectedCircular !== 'TT58' && (
+          <button
+            type="button"
+            data-testid="subtab-b03"
+            onClick={() => setActiveStatement('B03')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all ${
+              activeStatement === 'B03'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 border border-slate-200 dark:border-slate-800'
+            }`}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>B03-DN: Báo Cáo Lưu Chuyển Tiền Tệ</span>
+          </button>
+        )}
       </div>
 
       {/* STATEMENT CONTENT AREA */}
@@ -391,10 +451,14 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm space-y-4">
           <div className="p-6 border-b border-slate-100 dark:border-slate-800 text-center space-y-1">
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest block">
-              Mẫu số B01 - DN (Ban hành theo {selectedCircular === 'TT99' ? 'TT 99/2025/TT-BTC' : 'TT 200 & TT 133'})
+              {selectedCircular === 'TT58'
+                ? 'Mẫu số B01-DNSN (Ban hành theo TT 58/2026/TT-BTC)'
+                : `Mẫu số B01 - DN (Ban hành theo ${selectedCircular === 'TT99' ? 'TT 99/2025/TT-BTC' : 'TT 200 & TT 133'})`}
             </span>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-              {selectedCircular === 'TT99'
+              {selectedCircular === 'TT58'
+                ? 'BÁO CÁO TÌNH HÌNH TÀI CHÍNH DOANH NGHIỆP SIÊU NHỎ (B01-DNSN)'
+                : selectedCircular === 'TT99'
                 ? 'BÁO CÁO TÌNH HÌNH TÀI CHÍNH (BẢNG CÂN ĐỐI KẾ TOÁN)'
                 : 'BẢNG CÂN ĐỐI KẾ TOÁN'}
             </h2>
@@ -500,11 +564,14 @@ export const FinancialStatementsView: FC<FinancialStatementsViewProps> = ({
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm space-y-4">
           <div className="p-6 border-b border-slate-100 dark:border-slate-800 text-center space-y-1">
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest block">
-              Mẫu số B02 - DN (Ban hành theo{' '}
-              {selectedCircular === 'TT99' ? 'TT 99/2025/TT-BTC' : 'TT 200 & TT 133'})
+              {selectedCircular === 'TT58'
+                ? 'Mẫu số B02-DNSN (Ban hành theo TT 58/2026/TT-BTC)'
+                : `Mẫu số B02 - DN (Ban hành theo ${selectedCircular === 'TT99' ? 'TT 99/2025/TT-BTC' : 'TT 200 & TT 133'})`}
             </span>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-              BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH
+              {selectedCircular === 'TT58'
+                ? 'BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH DN SIÊU NHỎ (B02-DNSN)'
+                : 'BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Kỳ báo cáo: {incomeStatement.period} &bull; Đơn vị tính: VNĐ &bull; Chế độ: {selectedCircular}

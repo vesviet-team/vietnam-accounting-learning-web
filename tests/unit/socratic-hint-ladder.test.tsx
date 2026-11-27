@@ -13,10 +13,21 @@ import { Journalizer } from '@/components/workbench/Journalizer';
 describe('SOCRATIC HINT LADDER (R2) UNIT TESTS', () => {
   describe('1. Data Integrity & Pedagogical Contract', () => {
     it('should provide rich 3-tier hints for all journalizer scenarios', () => {
-      const scenarioIds = ['scen-01', 'scen-02', 'scen-03', 'scen-04', 'scen-05', 'scen-custom'];
+      const scenarioIds = [
+        'scen-01',
+        'scen-02',
+        'scen-03',
+        'scen-04',
+        'scen-05',
+        'scen-tt99-215',
+        'scen-tt99-2414',
+        'scen-tt99-332',
+        'scen-tt99-82112',
+        'scen-custom',
+      ];
       const allHints = getAllScenarioHints();
 
-      expect(Object.keys(SCENARIO_HINTS).length).toBe(6);
+      expect(Object.keys(SCENARIO_HINTS).length).toBe(10);
       scenarioIds.forEach((id) => {
         expect(allHints[id]).toBeDefined();
         expect(allHints[id].hints).toHaveLength(3);

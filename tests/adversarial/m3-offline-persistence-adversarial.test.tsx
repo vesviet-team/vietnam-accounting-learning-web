@@ -218,7 +218,7 @@ describe('ADVERSARIAL CHALLENGE: Offline Readiness & F5 Reload Recovery', () => 
       expect(badges100.length).toBeGreaterThanOrEqual(3);
 
       // Test Single Case Reset: Select Case 1 and reset it
-      const case1Btn = screen.getByText(/Hóa đơn Mua Văn phòng phẩm 15 Triệu/i);
+      const case1Btn = screen.getByText(/Hóa đơn Mua Văn phòng phẩm 4,4 Triệu/i);
       fireEvent.click(case1Btn);
 
       const resetCurrentBtn = screen.getByTitle('Đặt lại các tiêu chí và kết quả của hồ sơ hiện tại');

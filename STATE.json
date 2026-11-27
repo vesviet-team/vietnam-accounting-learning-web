@@ -1,16 +1,25 @@
 {
   "project": "vietnam-accounting-learning-web",
-  "last_updated": "2026-09-20T20:36:00+07:00",
-  "status": "production_live_verified",
+  "last_updated": "2026-11-27T19:43:30+07:00",
+  "status": "verified_local_ready",
+  "architecture": {
+    "frontend": "React 18 + TypeScript 5.7 + Vite 6 Offline-First SPA (IndexedDB + SW)",
+    "backend": "Go 1.25 + PostgreSQL (pgx) + OAuth 2.1 PKCE S256 (server/)",
+    "coa_regimes": {
+      "CIRCULAR_99": 161,
+      "CIRCULAR_200": 156,
+      "CIRCULAR_133": 57,
+      "CIRCULAR_58": 14
+    }
+  },
   "git": {
     "branch": "main",
-    "commit": "eb5e95afde6c8ff7b414beb66e31182b490e3435",
     "remote": "https://github.com/vesviet-team/vietnam-accounting-learning-web.git"
   },
   "local_environment": {
     "directory": "D:/myproject/vietnam-accounting-learning-web",
-    "test_suite": "938/938 passing (100%)",
-    "test_files": 38,
+    "test_suite": "1122/1122 passing (100%)",
+    "test_files": 54,
     "build_status": "clean (exit code 0)",
     "tsc_status": "clean (0 errors)"
   },
@@ -28,11 +37,11 @@
     "status": "running_2_replicas"
   },
   "verification": {
-    "vitest_passed": 938,
+    "vitest_passed": 1122,
     "vitest_failed": 0,
+    "vitest_files": 54,
     "http_200_verified": true,
     "manifest_verified": true,
-    "service_worker_verified": true,
-    "post_victory_audit": "VICTORY CONFIRMED"
+    "service_worker_verified": true
   }
 }

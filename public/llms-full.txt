@@ -5,8 +5,8 @@
 ## 1. Statutory & Regulatory Baseline (2026-2027)
 
 - **Law on Accounting**: Law No. 88/2015/QH13.
-- **Circular 99/2025/TT-BTC**: Issued 27/10/2025, effective 01/01/2026, replacing Circular 200/2014/TT-BTC. Renames Form B01-DN to "Báo cáo tình hình tài chính" (Statement of Financial Position), grants enterprise autonomy in opening Level 2/3 sub-accounts, standardizes functional currency translation to VND, and enforces internal control & digital voucher governance.
-- **Circular 200/2014/TT-BTC**: Full 9-class Chart of Accounts (154 accounts) for general and large enterprises.
+- **Circular 99/2025/TT-BTC**: Issued 27/10/2025, effective 01/01/2026, replacing Circular 200/2014/TT-BTC (161 entries / 71 Level-1 accounts; adds `215`, `2295`, `2414`, `332`, `82112`; removes `142`, `144`, `223`). Renames Form B01-DN to "Báo cáo tình hình tài chính" (Statement of Financial Position), grants enterprise autonomy in opening Level 2/3 sub-accounts, standardizes functional currency translation to VND, and enforces internal control & digital voucher governance.
+- **Circular 200/2014/TT-BTC**: Full 9-class Chart of Accounts (156 accounts) for general and large enterprises (superseded by Circular 99/2025/TT-BTC from 01/01/2026; retained for historical comparison).
 - **Circular 133/2016/TT-BTC**: Simplified SME Chart of Accounts (57 accounts). Explicitly prohibits 13 accounts: `621`, `622`, `623`, `627` (replaced by `154`), `641` (replaced by `6421`), `521` (direct debit to `511`), `413` (use `515`/`635` in operating phase), `157` (track on `156`/`152`/`155`), `212` (track on `211`), `213` (use `2113`), `113` (use `111`/`112`), `243`, and `347` (no deferred tax in SME regime).
 - **Circular 58/2026/TT-BTC**: Micro-enterprise (doanh nghiệp siêu nhỏ) accounting regime, issued 25/05/2026, effective 01/07/2026, replacing Circular 132/2018/TT-BTC. Abolishes the double-entry Chart of Accounts: transactions are recorded directly in 11 simplified ledgers (S1-DNSN through S4d-DNSN) tailored to 4 tax payment methods; financial statements reduced to 2 forms (B01-DNSN Statement of Financial Position, B02-DNSN Business Results); family members of the legal representative may serve as the accountant; no Chief Accountant required. The platform exposes a minimal conversion dataset (TT 132/2018 identifiers) for balance migration.
 - **VAT Law No. 48/2024/QH15**: Effective 01/07/2025 (Article 14 Clause 2 Point b), lowering the mandatory non-cash payment threshold from 20,000,000 VND to 5,000,000 VND (VAT inclusive) for input VAT creditability.
@@ -32,10 +32,15 @@
 5. **Inventory & COGS Invariant (VAS 02)**: Strictly prohibits negative physical inventory (`quantity < 0`). Abnormal material/labor/overhead waste beyond normal capacity (VAS 02 Paragraph 11) is expensed immediately to `TK 632` rather than capitalized into `TK 154`/`155`.
 6. **SME 30% Reduction Invariant (ND 398/2026)**: For revenue <= 10B VND in tax years 2026-2027: `Tax payable after reduction = 0.7 x Tax payable before reduction` (CIT computed on the post-incentive amount); revenue of exactly 10,000,000,000 VND still qualifies, 10,000,000,001 VND forfeits the reduction.
 
+- **Personal Data Protection Law No. 91/2025/QH15 & Decree 356/2025/ND-CP**: Effective 01/01/2026 (replacing Decree 13/2023/ND-CP). Account registration enforces explicit opt-in consent and exposes self-service `/me/export` and `/me/delete`.
+- **Tax Compliance Suite (6 Tools)**: E-Commerce Tax (ND 117/2025 + ND 141/2026), R&D Super Deduction (200%/150% declared on `03/TNDN` decrease lines `B11/B12/B12a` with no-loss cap per ND 320/2025), Gross-to-Net 5-Bracket PIT (Law 109/2025 + BHXH reference level `2.34M -> 2.53M` per ND 161/2026), Tiered CIT `15%/17%/20%` + 30% SME reduction (ND 398/2026), VAT 8% -> 10% (2027 rollover per ND 174/2025), and FCT Circular 89/2026 (`01/NTNN`, `02/NTNN`).
+
 ## 3. Pedagogical Architecture
 
 - **10 Modules / 30 Days**: From Accounting Equation & Double-Entry Foundations (Module 1) to Capstone Closing & Financial Statements (Module 10).
-- **Webb's Depth of Knowledge (DOK 1-3)**: 40% DOK 1 (Recall), 40% DOK 2 (Application), 20% DOK 3 (Strategic CFO/Chief Accountant Analysis).
+- **ZPD Placement & Fast-Track**: 10-question diagnostic placement with 3 learner tracks (*Beginner 30-Day*, *TT 200 -> TT 99 Migration*, *TT 58 Micro-Enterprise*) unlocking downstream modules while preserving strict gating invariants.
+- **SM-2 Spaced Repetition Queue**: Schedules review across `1, 3, 7, 14, 30`-day intervals based on milestone assessment history.
+- **Webb's Depth of Knowledge (DOK 1-4)**: DOK 1–3 milestone tests plus 3 DOK 4 Inverted Bloom's Capstone Debugging Cases graded on a 25% Setup / 50% Execution / 25% Boundary partial-credit barem.
 - **Rule of One Diagnostic Engine**: Prioritizes learner errors across 4 cognitive tiers (Tier 1: Tax fraud/statutory violation -> Tier 2: Structural accounting imbalance -> Tier 3: Regime/account classification error -> Tier 4: Arithmetic error) and surfaces exactly one actionable next step to prevent cognitive overload.
-- **3-Tier Socratic Hint Ladder**: Progressive anti-spoil hints (Tier 1: Domain scope -> Tier 2: Statutory equation -> Tier 3: Isomorphic twin example).
-- **Where to add new concepts**: each day holds 3-5 concepts (tested invariant). New 2026 tax-update concepts (ND 398/2026 30% reduction; 2027 rollover traps) live in Day 30 of Module 10 (`c30-3`, `c30-5`). Prefer extending Day 30 up to the 5-concept cap before creating new days.
+- **3-Tier Socratic Hint Ladder**: Progressive anti-spoil hints across 10 scenarios (including 4 TT 99/2025 scenarios `215`, `2414`, `332`, `82112`).
+- **Where to add new concepts**: each day holds 3-5 concepts (tested invariant). Consolidated 2026–2027 tax-update concepts live in Day 30 of Module 10 (`c30-1..c30-4`). Prefer extending Day 30 up to the 5-concept cap before creating new days.

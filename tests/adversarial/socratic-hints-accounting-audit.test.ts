@@ -2,12 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { SCENARIO_HINTS, getHintsForScenario, getHintByLevel } from '../../src/data/socratic-hints';
 import { COA_CIRCULAR_200 } from '../../src/data/coa-circular-200';
 import { COA_CIRCULAR_133 } from '../../src/data/coa-circular-133';
+import { COA_CIRCULAR_99 } from '../../src/data/coa-circular-99';
 import { PRACTICE_SCENARIOS } from '../../src/components/workbench/Journalizer';
 
 describe('Adversarial Mathematical & Accounting Integrity Audit of Socratic Hints', () => {
   const coa200Codes = new Set(COA_CIRCULAR_200.map((a) => a.code));
   const coa133Codes = new Set(COA_CIRCULAR_133.map((a) => a.code));
-  const allValidCodes = new Set([...coa200Codes, ...coa133Codes]);
+  const coa99Codes = new Set(COA_CIRCULAR_99.map((a) => a.code));
+  const allValidCodes = new Set([...coa200Codes, ...coa133Codes, ...coa99Codes]);
 
   const scenarioKeys = Object.keys(SCENARIO_HINTS);
 
@@ -81,7 +83,8 @@ describe('Adversarial Mathematical & Accounting Integrity Audit of Socratic Hint
           // Find definition in COA
           const item200 = COA_CIRCULAR_200.find((a) => a.code === code);
           const item133 = COA_CIRCULAR_133.find((a) => a.code === code);
-          const item = item200 || item133;
+          const item99 = COA_CIRCULAR_99.find((a) => a.code === code);
+          const item = item200 || item133 || item99;
           expect(item).toBeDefined();
           expect(row.accountName).toBeTruthy();
         }

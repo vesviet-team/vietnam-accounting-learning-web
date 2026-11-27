@@ -31,10 +31,35 @@ describe('R&D Additional Deduction Engine (Law 67/2025 + ND 320/2025)', () => {
       // 200% rate = 100% additional (2.0 - 1.0 = 1.0 = 100%)
       expect(result.additionalDeduction200).toBe(5_000_000_000);
       expect(result.additionalDeduction150).toBe(0);
+      expect(result.uncappedAdditionalDeduction).toBe(5_000_000_000);
       expect(result.totalAdditionalDeduction).toBe(5_000_000_000);
-      // CIT Schedule B4 adjustment: negative = reduces taxable income
+      expect(result.lossCapApplied).toBe(false);
+      // 03/TNDN decrease adjustment (B11/B12/B12a) + backwards-compatible citAdjustmentB4
+      expect(result.citDecreaseAdjustment).toBe(5_000_000_000);
+      expect(result.citDeclarationLineVi).toContain('B11/B12/B12a');
       expect(result.citAdjustmentB4).toBe(-5_000_000_000);
       expect(result.statutoryBasis).toBe(STATUTORY_BASIS_RD_DEDUCTION);
+    });
+
+    it('should enforce ND 320/2025 no-loss cap when profitBeforeRdAdditional is smaller than uncapped deduction', () => {
+      const expenses: RdExpenseItem[] = [
+        {
+          id: 'rd-cap',
+          descriptionVi: 'Dự án R&D Bộ KHCN',
+          amount: 5_000_000_000,
+          projectStatus: 'MOST_APPROVED',
+        },
+      ];
+
+      const result = calculateRdAdditionalDeduction(expenses, {
+        profitBeforeRdAdditional: 3_000_000_000,
+      });
+
+      expect(result.uncappedAdditionalDeduction).toBe(5_000_000_000);
+      expect(result.totalAdditionalDeduction).toBe(3_000_000_000);
+      expect(result.lossCapApplied).toBe(true);
+      expect(result.citDecreaseAdjustment).toBe(3_000_000_000);
+      expect(result.explanationVi).toContain('không làm phát sinh lỗ');
     });
 
     it('should calculate 150% deduction for other qualifying projects (50% additional)', () => {
