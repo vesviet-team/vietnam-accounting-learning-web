@@ -89,7 +89,7 @@ describe('Wave 3: Executable WebMCP Tools, PDPL 91/2025 & SSoT Governance', () =
     expect(llmsFull).toContain('c30-1..c30-4');
     expect(llmsFull).not.toContain('c30-5');
     expect(readme).toContain('91/2025/QH15');
-    expect(readme).toContain('161');
+    expect(readme).toContain('162');
 
     const archivedReports = [
       '2026-11-13-regulatory-research-and-index.md',

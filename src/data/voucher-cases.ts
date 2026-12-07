@@ -265,7 +265,7 @@ export const VOUCHER_AUDIT_CASES: VoucherAuditCaseData[] = [
     missingSignature: false,
     invalidMccqt: false,
     statutoryBasis:
-      'Khoản 2 Điều 4 Nghị định 125/2020/NĐ-CP & Luật Quản lý thuế số 108/2025/QH15',
+      'Khoản 2 Điều 4 Nghị định 125/2020/NĐ-CP (sửa đổi bởi NĐ 310/2025 & NĐ 291/2026), Nghị định 252/2026/NĐ-CP & Luật Quản lý thuế số 108/2025/QH15',
     vatConsequenceVi:
       'Hóa đơn xuất trong thời gian tạm ngừng là hóa đơn bất hợp pháp; không được khấu trừ 3.000.000 VNĐ thuế GTGT.',
     citConsequenceVi:

@@ -1,7 +1,7 @@
 /**
  * COGS & Cost Accounting Workbench Types
  * Vietnamese Accounting Standards (VAS 02 / IAS 2, TT 200, TT 133, TT 99/2025)
- * & Corporate Income Tax Regulations (TT 96/2015, TT 78/2014, TT 80/2021)
+ * & Corporate Income Tax Regulations (NĐ 320/2025, TT 20/2026/TT-BTC, TT 89/2026/TT-BTC)
  */
 
 export type CostingMethod =

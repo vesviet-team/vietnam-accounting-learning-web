@@ -506,6 +506,77 @@ export const EMPLOYEE_INSURANCE_RATES = {
   total: 0.105,
 } as const;
 
+export type WageRegion = 'I' | 'II' | 'III' | 'IV';
+
+/** Lương tối thiểu vùng trước 01/01/2026 (NĐ 74/2024/NĐ-CP) */
+export const REGIONAL_MIN_WAGES_LEGACY_2024: Record<WageRegion, number> = {
+  I: 4_960_000,
+  II: 4_410_000,
+  III: 3_860_000,
+  IV: 3_450_000,
+};
+
+/** Lương tối thiểu vùng năm 2026: 01/01/2026–31/12/2026 (NĐ 293/2025/NĐ-CP) */
+export const REGIONAL_MIN_WAGES_2026: Record<WageRegion, number> = {
+  I: 5_310_000,
+  II: 4_730_000,
+  III: 4_140_000,
+  IV: 3_700_000,
+};
+
+/** Lương tối thiểu vùng từ 01/01/2027 (NĐ 399/2026/NĐ-CP) */
+export const REGIONAL_MIN_WAGES_2027: Record<WageRegion, number> = {
+  I: 5_700_000,
+  II: 5_080_000,
+  III: 4_450_000,
+  IV: 4_040_000,
+};
+
+export interface RegionalMinimumWageInfo {
+  region: WageRegion;
+  asOfDate: string;
+  monthlyMinWage: number;
+  bhtnCap: number;
+  maxUnemploymentBenefit: number;
+  statutoryBasis: string;
+}
+
+/**
+ * Resolves the statutory regional minimum wage, 20x BHTN contribution cap,
+ * and 5x unemployment benefit cap (Law 74/2025/QH15) by region and effective date.
+ */
+export function getRegionalMinimumWage(
+  region: WageRegion = 'I',
+  asOfDate = '2026-07-01'
+): RegionalMinimumWageInfo {
+  const normalizedDate = normalizeDateToIso(asOfDate || '2026-07-01');
+  let table: Record<WageRegion, number>;
+  let statutoryBasis: string;
+
+  if (normalizedDate >= '2027-01-01') {
+    table = REGIONAL_MIN_WAGES_2027;
+    statutoryBasis =
+      'NĐ 399/2026/NĐ-CP (02/11/2026), hiệu lực 01/01/2027 & Luật Việc làm 74/2025/QH15';
+  } else if (normalizedDate >= '2026-01-01') {
+    table = REGIONAL_MIN_WAGES_2026;
+    statutoryBasis =
+      'NĐ 293/2025/NĐ-CP (10/11/2025), hiệu lực 01/01/2026–31/12/2026 & Luật Việc làm 74/2025/QH15';
+  } else {
+    table = REGIONAL_MIN_WAGES_LEGACY_2024;
+    statutoryBasis = 'NĐ 74/2024/NĐ-CP (giai đoạn trước 01/01/2026)';
+  }
+
+  const monthlyMinWage = table[region] ?? table.I;
+  return {
+    region,
+    asOfDate: normalizedDate,
+    monthlyMinWage,
+    bhtnCap: 20 * monthlyMinWage,
+    maxUnemploymentBenefit: 5 * monthlyMinWage,
+    statutoryBasis,
+  };
+}
+
 export interface PitBracket {
   bracket: number;
   upTo: number;
@@ -565,6 +636,7 @@ export interface GrossToNetPit2026Input {
   monthlyGrossSalary: number;
   dependents?: number;
   asOfDate?: string;
+  wageRegion?: WageRegion;
   regionalMinWage?: number;
   insuranceSalaryBase?: number;
 }
@@ -573,9 +645,12 @@ export interface GrossToNetPit2026Result {
   monthlyGrossSalary: number;
   dependents: number;
   asOfDate: string;
+  wageRegion: WageRegion;
+  regionalMinWage: number;
   referenceLevel: number;
   bhxhBhytCap: number;
   bhtnCap: number;
+  maxUnemploymentBenefit: number;
   bhxhBhytBase: number;
   bhtnBase: number;
   employeeInsuranceTotal: number;
@@ -591,8 +666,9 @@ export interface GrossToNetPit2026Result {
 }
 
 /**
- * Full 2026 Gross-to-Net PIT calculator combining:
+ * Full 2026-2027 Gross-to-Net PIT calculator combining:
  * - Employee mandatory insurance 10.5% with 20x reference level cap (Law 41/2024/QH15 & ND 161/2026/ND-CP)
+ * - Date- and region-aware BHTN 20x cap & 5x max unemployment benefit (ND 293/2025 -> ND 399/2026 & Law 74/2025)
  * - Family deductions 15.5M / 6.2M (NQ 110/2025/UBTVQH15)
  * - 5-bracket progressive PIT tariff (Law 109/2025/QH15)
  */
@@ -600,7 +676,12 @@ export function calculateGrossToNetPit2026(input: GrossToNetPit2026Input): Gross
   const gross = Math.max(0, Number(input.monthlyGrossSalary) || 0);
   const dependents = Math.max(0, Math.floor(Number(input.dependents) || 0));
   const asOfDate = normalizeDateToIso(input.asOfDate || '2026-07-01');
-  const regionalMinWage = Math.max(0, Number(input.regionalMinWage) || 4_960_000);
+  const wageRegion: WageRegion = input.wageRegion || 'I';
+  const regionInfo = getRegionalMinimumWage(wageRegion, asOfDate);
+  const regionalMinWage =
+    input.regionalMinWage !== undefined && Number(input.regionalMinWage) > 0
+      ? Number(input.regionalMinWage)
+      : regionInfo.monthlyMinWage;
   const salaryForInsurance =
     input.insuranceSalaryBase !== undefined ? Math.max(0, Number(input.insuranceSalaryBase) || 0) : gross;
 
@@ -610,6 +691,7 @@ export function calculateGrossToNetPit2026(input: GrossToNetPit2026Input): Gross
       : SOCIAL_INSURANCE_REFERENCE_LEVEL_H1_2026;
   const bhxhBhytCap = 20 * referenceLevel;
   const bhtnCap = 20 * regionalMinWage;
+  const maxUnemploymentBenefit = 5 * regionalMinWage;
 
   const bhxhBhytBase = Math.min(salaryForInsurance, bhxhBhytCap);
   const bhtnBase = Math.min(salaryForInsurance, bhtnCap);
@@ -630,9 +712,12 @@ export function calculateGrossToNetPit2026(input: GrossToNetPit2026Input): Gross
     monthlyGrossSalary: gross,
     dependents,
     asOfDate,
+    wageRegion,
+    regionalMinWage,
     referenceLevel,
     bhxhBhytCap,
     bhtnCap,
+    maxUnemploymentBenefit,
     bhxhBhytBase,
     bhtnBase,
     employeeInsuranceTotal,
@@ -645,7 +730,7 @@ export function calculateGrossToNetPit2026(input: GrossToNetPit2026Input): Gross
     marginalRate: pit.marginalRate,
     breakdown: pit.breakdown,
     statutoryBasis:
-      'Luật Thuế TNCN 109/2025/QH15 (biểu 5 bậc), NQ 110/2025/UBTVQH15 (giảm trừ 15,5tr/6,2tr), Thông tư 87/2026/TT-BTC; Luật BHXH 41/2024/QH15 & NĐ 161/2026/NĐ-CP (mức tham chiếu 2,34tr H1/2026 -> 2,53tr từ 01/07/2026)',
+      `Luật Thuế TNCN 109/2025/QH15 (biểu 5 bậc), NQ 110/2025/UBTVQH15 (giảm trừ 15,5tr/6,2tr), Thông tư 87/2026/TT-BTC; Luật BHXH 41/2024/QH15 & NĐ 161/2026/NĐ-CP (mức tham chiếu 2,34tr H1/2026 -> 2,53tr từ 01/07/2026); ${regionInfo.statutoryBasis}`,
   };
 }
 
@@ -821,12 +906,15 @@ export const CIT_TIER_1_RATE = 0.15;
 export const CIT_TIER_2_RATE = 0.17;
 
 export const STATUTORY_BASIS_TIERED_CIT_2025 =
-  'Điều 10 Luật Thuế TNDN số 67/2025/QH15, Nghị định 320/2025/NĐ-CP & Thông tư 20/2026/TT-BTC (15% với tổng DT ≤ 3 tỷ; 17% với DT > 3–50 tỷ; 20% phổ thông) kết hợp NĐ 398/2026/NĐ-CP (giảm 30% số thuế TNDN phải nộp kỳ 2026–2027 cho DT ≤ 10 tỷ)';
+  'Điều 10 Luật Thuế TNDN số 67/2025/QH15, Nghị định 320/2025/NĐ-CP & Thông tư 20/2026/TT-BTC (15% với tổng DT ≤ 3 tỷ; 17% với DT > 3–50 tỷ; 20% phổ thông) kết hợp NĐ 398/2026/NĐ-CP (giảm 30% số thuế TNDN phải nộp kỳ 2026–2027 cho DT ≤ 10 tỷ) và Luật 33/2026/QH16 (hiệu lực 01/01/2027)';
 
 export interface TieredCit2026Input {
   annualRevenue: number;
   taxableIncome: number;
   taxYear?: number;
+  isNewlyEstablishedSme3YrExempt?: boolean;
+  otherCitIncentivesAmount?: number;
+  isFormedBySplitExceeding10B?: boolean;
 }
 
 export interface TieredCit2026Result {
@@ -836,6 +924,12 @@ export interface TieredCit2026Result {
   tierRate: 0.15 | 0.17 | 0.20;
   tierLabelVi: string;
   citBeforeReduction: number;
+  otherCitIncentivesAmount: number;
+  citAfterOtherIncentives: number;
+  isNewlyEstablishedSme3YrExempt: boolean;
+  isFormedBySplitExceeding10B: boolean;
+  canElectRevenuePercentMethod2027: boolean;
+  law33NoteVi: string | null;
   smeReduction: SmeTaxReductionResult;
   reductionAmount: number;
   finalCitPayable: number;
@@ -843,13 +937,17 @@ export interface TieredCit2026Result {
 }
 
 /**
- * Calculates Corporate Income Tax under tiered rates (15% / 17% / 20%, Law 67/2025 Art. 10)
- * combined with the 30% SME reduction for 2026-2027 (Decree 398/2026/ND-CP when revenue <= 10B).
+ * Calculates Corporate Income Tax under tiered rates (15% / 17% / 20%, Law 67/2025 Art. 10),
+ * 3-year newly established SME exemption & <=10B % revenue option (Law 33/2026/QH16),
+ * and the 30% SME reduction for 2026-2027 (Decree 398/2026/ND-CP after other incentives & split anti-avoidance).
  */
 export function calculateTieredCit2026(input: TieredCit2026Input): TieredCit2026Result {
   const annualRevenue = Math.max(0, Number(input.annualRevenue) || 0);
   const taxableIncome = Math.max(0, Number(input.taxableIncome) || 0);
   const taxYear = input.taxYear !== undefined ? Math.floor(Number(input.taxYear) || 0) : 2026;
+  const isNewlyEstablishedSme3YrExempt = Boolean(input.isNewlyEstablishedSme3YrExempt);
+  const isFormedBySplitExceeding10B = Boolean(input.isFormedBySplitExceeding10B);
+  const canElectRevenuePercentMethod2027 = taxYear >= 2027 && annualRevenue <= 10_000_000_000;
 
   let tierRate: 0.15 | 0.17 | 0.20 = 0.20;
   let tierLabelVi = 'Thuế suất phổ thông 20% (Tổng doanh thu năm > 50 tỷ đồng)';
@@ -863,11 +961,46 @@ export function calculateTieredCit2026(input: TieredCit2026Input): TieredCit2026
   }
 
   const citBeforeReduction = Math.round(taxableIncome * tierRate);
-  const smeReduction = evaluateSmeTaxReduction(annualRevenue, taxYear);
-  const reductionAmount = smeReduction.isEligible
-    ? Math.round(citBeforeReduction * SME_TAX_REDUCTION_RATE)
-    : 0;
-  const finalCitPayable = Math.max(0, citBeforeReduction - reductionAmount);
+  let smeReduction = evaluateSmeTaxReduction(annualRevenue, taxYear);
+  let otherCitIncentivesAmount = 0;
+  let citAfterOtherIncentives: number;
+  let reductionAmount = 0;
+  let finalCitPayable: number;
+  let law33NoteVi: string | null = null;
+
+  if (isNewlyEstablishedSme3YrExempt) {
+    citAfterOtherIncentives = 0;
+    finalCitPayable = 0;
+    law33NoteVi =
+      'Luật số 33/2026/QH16 (hiệu lực 01/01/2027) & NQ 198/2025/QH15: Miễn 100% thuế TNDN trong 03 năm kể từ ngày cấp Giấy chứng nhận đăng ký doanh nghiệp lần đầu đối với doanh nghiệp nhỏ và vừa (DNNVV) thành lập mới.';
+  } else {
+    otherCitIncentivesAmount = Math.min(
+      citBeforeReduction,
+      Math.max(0, Math.round(Number(input.otherCitIncentivesAmount) || 0))
+    );
+    citAfterOtherIncentives = Math.max(0, citBeforeReduction - otherCitIncentivesAmount);
+
+    if (isFormedBySplitExceeding10B && smeReduction.isEligible) {
+      smeReduction = {
+        ...smeReduction,
+        status: 'REVENUE_EXCEEDED',
+        isEligible: false,
+        declarationFormVi: 'Mẫu 03 NĐ 398/2026/NĐ-CP',
+        explanationVi:
+          'CẢNH BÁO CHỐNG CHIA/TÁCH (NĐ 398/2026/NĐ-CP): Doanh nghiệp hình thành từ việc chia, tách doanh nghiệp sau thời điểm NQ 43/2026/QH16 có hiệu lực mà tổng doanh thu năm của các doanh nghiệp sau chia, tách vượt quá 10 tỷ đồng thì KHÔNG thuộc diện giảm 30% thuế TNDN.',
+      };
+    }
+
+    reductionAmount = smeReduction.isEligible
+      ? Math.round(citAfterOtherIncentives * SME_TAX_REDUCTION_RATE)
+      : 0;
+    finalCitPayable = Math.max(0, citAfterOtherIncentives - reductionAmount);
+
+    if (canElectRevenuePercentMethod2027) {
+      law33NoteVi =
+        'Luật số 33/2026/QH16 (hiệu lực 01/01/2027): Doanh nghiệp có tổng doanh thu năm ≤ 10 tỷ đồng được quyền lựa chọn phương pháp tính thuế TNDN theo tỷ lệ % trên doanh thu hoặc theo phương pháp thông thường.';
+    }
+  }
 
   return {
     annualRevenue,
@@ -876,6 +1009,12 @@ export function calculateTieredCit2026(input: TieredCit2026Input): TieredCit2026
     tierRate,
     tierLabelVi,
     citBeforeReduction,
+    otherCitIncentivesAmount,
+    citAfterOtherIncentives,
+    isNewlyEstablishedSme3YrExempt,
+    isFormedBySplitExceeding10B,
+    canElectRevenuePercentMethod2027,
+    law33NoteVi,
     smeReduction,
     reductionAmount,
     finalCitPayable,

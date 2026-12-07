@@ -55,7 +55,7 @@ export const MILESTONE_TEST_10: MilestoneTest = {
       misconceptionFocus: 'TAX_PORTAL_STATUS_04_FRAUD_IDENTIFICATION',
       errorPriority: 2,
       remediationStepVi: 'Xem lại Khái niệm 2 Ngày 30 về Quy trình tra cứu trạng thái MST người nộp thuế và phòng ngừa hóa đơn ma.',
-      statutoryReference: 'Luật Quản lý thuế số 108/2025/QH15 (hiệu lực 01/07/2026); Nghị định 125/2020/NĐ-CP',
+      statutoryReference: 'Luật Quản lý thuế số 108/2025/QH15 (hiệu lực 01/07/2026); Nghị định 125/2020/NĐ-CP (đã sửa đổi bởi NĐ 310/2025/NĐ-CP & NĐ 291/2026/NĐ-CP, VBHN 27/2026/VBHN-NĐ-BTC)',
     },
     {
       id: 'm10-q04',
@@ -112,7 +112,7 @@ export const MILESTONE_TEST_10: MilestoneTest = {
       id: 'm10-q07',
       milestoneDay: 30,
       dokLevel: 'DOK_2',
-      questionVi: 'Bảng cân đối phát sinh tài khoản cuối năm của doanh nghiệp có tổng số phát sinh Nợ là 15.420.000.000 VNĐ, tổng số phát sinh Có là 15.400.000.000 VNĐ (lệch Nợ vượt Có 20.000.000 VNĐ). Kiểm tra phát hiện: Một nghiệp vụ nộp thuế môn bài 20.000.000 VNĐ bằng tiền gửi ngân hàng đã được ghi nhầm: Ghi Nợ TK 3338: 20.000.000 VNĐ và đồng thời ghi Nợ TK 112: 20.000.000 VNĐ. Quy trình lập bút toán sửa sai theo phương pháp chuẩn trong kế toán là:',
+      questionVi: 'Bảng cân đối phát sinh tài khoản cuối năm của doanh nghiệp có tổng số phát sinh Nợ là 15.420.000.000 VNĐ, tổng số phát sinh Có là 15.400.000.000 VNĐ (lệch Nợ vượt Có 20.000.000 VNĐ). Kiểm tra phát hiện: Một nghiệp vụ nộp thuế bảo vệ môi trường 20.000.000 VNĐ bằng tiền gửi ngân hàng đã được ghi nhầm: Ghi Nợ TK 3338: 20.000.000 VNĐ và đồng thời ghi Nợ TK 112: 20.000.000 VNĐ. Quy trình lập bút toán sửa sai theo phương pháp chuẩn trong kế toán là:',
       options: [
         { id: 'opt-a', textVi: 'Xóa trắng dòng ghi trong phần mềm kế toán để hai bên tự cân bằng', isCorrect: false },
         { id: 'opt-b', textVi: 'Lập bút toán ghi âm (hoặc bút toán đảo) hủy nghiệp vụ sai: Ghi Có TK 112: 20.000.000 VNĐ và Có TK 3338: 20.000.000 VNĐ; sau đó định khoản lại bút toán đúng chuẩn: Nợ TK 3338: 20.000.000 / Có TK 112: 20.000.000 VNĐ để bảo toàn tính toàn vẹn và lịch sử sổ sách', isCorrect: true },
@@ -149,15 +149,15 @@ export const MILESTONE_TEST_10: MilestoneTest = {
       questionVi: 'Trong đợt soát xét Báo cáo tài chính trước khi nộp cho cơ quan thuế, Kế toán trưởng phát hiện: Doanh nghiệp đã kê khai khấu trừ thuế GTGT 10.000.000 VNĐ và hạch toán chi phí sản xuất 100.000.000 VNĐ đối với 01 Hóa đơn điện tử đầu vào ký ngày 12/11/2026 của Nhà cung cấp Hải Hà. Tra cứu trên Cổng thông tin Tổng cục Thuế (`tracuunnt.gdt.gov.vn`), MST của nhà cung cấp này hiển thị: "Trạng thái 04: NNT không hoạt động tại địa chỉ đã đăng ký" có hiệu lực từ ngày 01/10/2026 (trước ngày lập hóa đơn hơn 1 tháng). Phân tích rủi ro pháp lý và hành động xử lý kế toán bắt buộc là gì?',
       options: [
         { id: 'opt-a', textVi: 'Hóa đơn vẫn hợp lệ bình thường vì người bán đã có mã số thuế', isCorrect: false },
-        { id: 'opt-b', textVi: 'Hóa đơn xuất sau ngày doanh nghiệp bán đã bị cơ quan thuế khóa trạng thái 04 (bỏ trốn) là Hóa đơn bất hợp pháp/có rủi ro đặc biệt nghiêm trọng; DN có nguy cơ bị xử phạt hành vi trốn thuế theo Nghị định 125/2020/NĐ-CP; Kế toán phải rà soát hồ sơ giao dịch thực tế (hợp đồng, phiếu kho, vận đơn, UNC ngân hàng); Nếu không chứng minh được tính có thật của hàng hóa, kế toán bắt buộc phải chủ động kê khai điều chỉnh giảm 10.000.000 VNĐ thuế GTGT đầu vào và loại bỏ 100.000.000 VNĐ ra khỏi chi phí được trừ khi quyết toán thuế TNDN (điền Chỉ tiêu B4)', isCorrect: true },
+        { id: 'opt-b', textVi: 'Hóa đơn xuất sau ngày doanh nghiệp bán đã bị cơ quan thuế khóa trạng thái 04 (bỏ trốn) là Hóa đơn bất hợp pháp/có rủi ro đặc biệt nghiêm trọng; DN có nguy cơ bị xử phạt hành vi trốn thuế theo Nghị định 125/2020/NĐ-CP (đã sửa đổi bởi NĐ 310/2025/NĐ-CP & NĐ 291/2026/NĐ-CP, VBHN 27/2026/VBHN-NĐ-BTC); Kế toán phải rà soát hồ sơ giao dịch thực tế (hợp đồng, phiếu kho, vận đơn, UNC ngân hàng); Nếu không chứng minh được tính có thật của hàng hóa, kế toán bắt buộc phải chủ động kê khai điều chỉnh giảm 10.000.000 VNĐ thuế GTGT đầu vào và loại bỏ 100.000.000 VNĐ ra khỏi chi phí được trừ khi quyết toán thuế TNDN (điền Chỉ tiêu B4)', isCorrect: true },
         { id: 'opt-c', textVi: 'Chỉ cần gọi điện yêu cầu người bán mở lại mã số thuế là xong', isCorrect: false },
         { id: 'opt-d', textVi: 'Chuyển toàn bộ 110 triệu đồng sang tài khoản Vốn chủ sở hữu để giấu cơ quan thuế', isCorrect: false },
       ],
-      explanationVi: 'Theo Công văn số 11797/BTC-TCT và Nghị định 125/2020/NĐ-CP về xử phạt vi phạm hành chính về thuế, hóa đơn: Trường hợp mua hàng của doanh nghiệp đã có thông báo bỏ trốn, không hoạt động tại địa chỉ đăng ký phát sinh sau thời điểm cơ quan thuế thông báo thì bị coi là sử dụng hóa đơn không hợp pháp. Doanh nghiệp có trách nhiệm giải trình tính có thật của giao dịch mua bán. Nếu không chứng minh được, DN phải kê khai điều chỉnh giảm thuế GTGT đầu vào đã khấu trừ và loại bỏ toàn bộ chi phí ra khỏi quyết toán TNDN (Chỉ tiêu B4), đồng thời có thể bị xử lý truy thu và phạt tiền.',
+      explanationVi: 'Theo Công văn số 11797/BTC-TCT và Nghị định 125/2020/NĐ-CP (đã sửa đổi bởi NĐ 310/2025/NĐ-CP & NĐ 291/2026/NĐ-CP, VBHN 27/2026/VBHN-NĐ-BTC) về xử phạt vi phạm hành chính về thuế, hóa đơn: Trường hợp mua hàng của doanh nghiệp đã có thông báo bỏ trốn, không hoạt động tại địa chỉ đăng ký phát sinh sau thời điểm cơ quan thuế thông báo thì bị coi là sử dụng hóa đơn không hợp pháp. Doanh nghiệp có trách nhiệm giải trình tính có thật của giao dịch mua bán. Nếu không chứng minh được, DN phải kê khai điều chỉnh giảm thuế GTGT đầu vào đã khấu trừ và loại bỏ toàn bộ chi phí ra khỏi quyết toán TNDN (Chỉ tiêu B4), đồng thời có thể bị xử lý truy thu và phạt tiền.',
       misconceptionFocus: 'RUNAWAY_VENDOR_STATUS_04_TAX_AUDIT_RISK',
       errorPriority: 2,
       remediationStepVi: 'Xem kỹ Khái niệm 2 Ngày 30 về Kỹ năng soát xét hóa đơn của doanh nghiệp bỏ trốn (Status 03/04) và biện pháp bảo vệ hồ sơ chứng từ.',
-      statutoryReference: 'Nghị định 125/2020/NĐ-CP Điều 16, Điều 17; Thông tư 69/2025/TT-BTC (thay TT 219/2013) Điều 15',
+      statutoryReference: 'Nghị định 125/2020/NĐ-CP (đã sửa đổi bởi NĐ 310/2025/NĐ-CP & NĐ 291/2026/NĐ-CP, VBHN 27/2026/VBHN-NĐ-BTC) Điều 16, Điều 17; Thông tư 69/2025/TT-BTC (thay TT 219/2013) Điều 15',
     },
     {
       id: 'm10-q10',

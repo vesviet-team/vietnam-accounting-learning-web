@@ -10,7 +10,9 @@ export type StatuteDomain =
   | 'SOCIAL_INSURANCE'
   | 'ECOMMERCE'
   | 'FCT'
-  | 'GMT';
+  | 'GMT'
+  | 'LABOR'
+  | 'EXCISE';
 
 export interface StatuteEntry {
   id: string;
@@ -59,7 +61,7 @@ export const STATUTES_REGISTRY: Record<string, StatuteEntry> = {
     status: 'ACTIVE',
     replaces: ['TT_200_2014'],
     summaryVi:
-      'Thay thế TT 200/2014 cho năm tài chính từ 01/01/2026: 71 TK cấp 1 (bỏ 142/144/223; thêm 215, 2295, 2414, 332, 82112), đổi tên TK 112 và B01-DN "Báo cáo tình hình tài chính".',
+      'Thay thế TT 200/2014 cho năm tài chính từ 01/01/2026: 71 TK cấp 1 (bỏ 142/144/223; thêm 215, 2295, 2414, 332, 82112 và TK 1383 thuế TTĐB hàng nhập khẩu), bỏ trích trước sửa chữa lớn TSCĐ (Khoản 4 Điều 30), đổi tên TK 112 và B01-DN "Báo cáo tình hình tài chính".',
   },
   TT_133_2016: {
     id: 'TT_133_2016',
@@ -89,6 +91,37 @@ export const STATUTES_REGISTRY: Record<string, StatuteEntry> = {
     effectiveDate: '2027-01-01',
     status: 'ACTIVE',
     summaryVi: 'Quy định chương trình bồi dưỡng kế toán trưởng 152 giờ (cập nhật) / 180 giờ (đầy đủ) và chứng chỉ có thời hạn 5 năm.',
+  },
+  TT_118_2026: {
+    id: 'TT_118_2026',
+    code: 'Thông tư 118/2026/TT-BTC',
+    titleVi: 'Áp dụng Chuẩn mực báo cáo tài chính quốc tế IFRS (Hiệu lực 01/01/2027)',
+    domain: 'ACCOUNTING',
+    effectiveDate: '2027-01-01',
+    status: 'ACTIVE',
+    summaryVi:
+      'Ban hành ngày 18/08/2026: hướng dẫn áp dụng nguyên mẫu IFRS theo cơ chế tự nguyện lựa chọn cho doanh nghiệp/tổ chức kinh tế là thành viên Trung tâm tài chính quốc tế tại Việt Nam (NQ 222/2025/QH15 & NĐ 324/2025/NĐ-CP); thông báo Bộ Tài chính trước 30 ngày, chuyển đổi lần đầu theo IFRS 1 và độc lập với nghĩa vụ thuế Việt Nam.',
+  },
+  TT_152_2025: {
+    id: 'TT_152_2025',
+    code: 'Thông tư 152/2025/TT-BTC',
+    titleVi: 'Chế độ kế toán hộ kinh doanh, cá nhân kinh doanh (Thay TT 88/2021)',
+    domain: 'ACCOUNTING',
+    effectiveDate: '2026-01-01',
+    status: 'ACTIVE',
+    replaces: ['TT_88_2021'],
+    summaryVi:
+      'Thay thế TT 88/2021/TT-BTC từ 01/01/2026 đồng bộ ngưỡng 1 tỷ đồng/năm: nhóm <= 1 tỷ/năm lập Sổ doanh thu S1a-HKD & thông báo doanh thu Mẫu 01/TKN-CNKD; nhóm > 1 tỷ/năm nộp thuế theo lợi nhuận lập 4 sổ S2b-HKD, S2c-HKD, S2d-HKD, S2e-HKD.',
+  },
+  TT_30_2025: {
+    id: 'TT_30_2025',
+    code: 'Thông tư 30/2025/TT-BTC',
+    titleVi: 'Sửa đổi bổ sung TT 45/2013/TT-BTC về khấu hao TSCĐ (VBHN 12/VBHN-BTC)',
+    domain: 'ACCOUNTING',
+    effectiveDate: '2025-07-15',
+    status: 'ACTIVE',
+    summaryVi:
+      'Ban hành ngày 30/05/2025 (hợp nhất tại VBHN 12/VBHN-BTC): sửa đổi, bổ sung TT 45/2013/TT-BTC về TSCĐ hữu hình tạm thời chưa có công năng sử dụng; TT 45/2013 vẫn đang hiệu lực áp dụng trong năm 2026 trong khi chờ Thông tư thay thế.',
   },
 
   // ==================== VAT ====================
@@ -211,7 +244,18 @@ export const STATUTES_REGISTRY: Record<string, StatuteEntry> = {
     effectiveDate: '2026-10-29',
     expiryDate: '2027-12-31',
     status: 'ACTIVE',
-    summaryVi: 'Chi tiết NQ 43/2026/QH16: giảm 30% số thuế TNDN/TNCN phải nộp kỳ 2026–2027 cho đối tượng có doanh thu năm <= 10 tỷ đồng.',
+    summaryVi:
+      'Chi tiết NQ 43/2026/QH16: giảm 30% số thuế TNDN/TNCN phải nộp kỳ 2026–2027 cho đối tượng có doanh thu năm <= 10 tỷ đồng (TNDN tính trên số thuế sau khi trừ ưu đãi khác; không áp dụng cho DN hình thành từ chia/tách sau NQ 43/2026 mà tổng doanh thu năm các DN sau chia tách > 10 tỷ đồng).',
+  },
+  LAW_33_2026_TAX: {
+    id: 'LAW_33_2026_TAX',
+    code: 'Luật số 33/2026/QH16',
+    titleVi: 'Luật sửa đổi Luật Thuế TNDN, Luật Thuế SDĐPNN & Luật Thuế TNCN (20/11/2026)',
+    domain: 'CIT',
+    effectiveDate: '2027-01-01',
+    status: 'ACTIVE',
+    summaryVi:
+      'Thông qua ngày 20/11/2026 (Kỳ họp thứ 2 QH khóa XVI), hiệu lực từ 01/01/2027: miễn thuế TNDN 03 năm kể từ ngày cấp GCN ĐKDN lần đầu cho DNNVV mới thành lập; nâng ngưỡng DN được chọn tính thuế TNDN theo tỷ lệ % doanh thu lên <= 10 tỷ đồng/năm; bổ sung chi phí được trừ hỗ trợ DNNVV chuỗi giá trị; miễn thuế TNDN/TNCN cung cấp suất ăn cho cơ sở giáo dục & y tế.',
   },
 
   // ==================== PIT & SOCIAL INSURANCE ====================
@@ -268,6 +312,53 @@ export const STATUTES_REGISTRY: Record<string, StatuteEntry> = {
     effectiveDate: '2026-07-01',
     status: 'ACTIVE',
     summaryVi: 'Mức tham chiếu từ 01/07/2026 là 2.530.000 VNĐ/tháng (trước 01/07/2026 là 2.340.000 VNĐ/tháng), nâng trần đóng BHXH/BHYT lên 50.600.000 VNĐ/tháng.',
+  },
+  LAW_74_2025_EMPLOYMENT: {
+    id: 'LAW_74_2025_EMPLOYMENT',
+    code: 'Luật Việc làm số 74/2025/QH15',
+    titleVi: 'Luật Việc làm 2025 (Đóng & trần hưởng BHTN 5× LTTV)',
+    domain: 'SOCIAL_INSURANCE',
+    effectiveDate: '2026-01-01',
+    status: 'ACTIVE',
+    summaryVi:
+      'Điều 33 quy định mức đóng BHTN 1% NLĐ + 1% NSDLĐ (trần tiền lương đóng bằng 20× lương tối thiểu vùng); Điều 39 quy định mức hưởng trợ cấp thất nghiệp tối đa bằng 5× mức lương tối thiểu vùng (Vùng I từ 01/01/2027 = 28.500.000 VNĐ/tháng).',
+  },
+
+  // ==================== LABOR (REGIONAL MINIMUM WAGE) ====================
+  ND_293_2025: {
+    id: 'ND_293_2025',
+    code: 'Nghị định 293/2025/NĐ-CP',
+    titleVi: 'Mức lương tối thiểu vùng năm 2026 (01/01/2026 – 31/12/2026)',
+    domain: 'LABOR',
+    effectiveDate: '2026-01-01',
+    expiryDate: '2026-12-31',
+    status: 'EXPIRING_SOON',
+    supersededBy: ['ND_399_2026'],
+    summaryVi:
+      'Ban hành ngày 10/11/2025: lương tối thiểu tháng năm 2026 gồm Vùng I 5.310.000đ, Vùng II 4.730.000đ, Vùng III 4.140.000đ, Vùng IV 3.700.000đ (trần BHTN Vùng I = 106.200.000 VNĐ/tháng).',
+  },
+  ND_399_2026: {
+    id: 'ND_399_2026',
+    code: 'Nghị định 399/2026/NĐ-CP',
+    titleVi: 'Mức lương tối thiểu vùng từ 01/01/2027 (Thay NĐ 293/2025)',
+    domain: 'LABOR',
+    effectiveDate: '2027-01-01',
+    status: 'ACTIVE',
+    replaces: ['ND_293_2025'],
+    summaryVi:
+      'Ban hành ngày 02/11/2026, hiệu lực 01/01/2027: Vùng I 5.700.000đ (27.400đ/giờ), Vùng II 5.080.000đ (24.400đ/giờ), Vùng III 4.450.000đ (21.400đ/giờ), Vùng IV 4.040.000đ (19.400đ/giờ); trần BHTN Vùng I = 114.000.000 VNĐ/tháng.',
+  },
+
+  // ==================== EXCISE (SPECIAL CONSUMPTION TAX) ====================
+  LAW_66_2025_SCT: {
+    id: 'LAW_66_2025_SCT',
+    code: 'Luật Thuế tiêu thụ đặc biệt số 66/2025/QH15',
+    titleVi: 'Luật Thuế TTĐB 2025 (Điều hòa > 24k–90k BTU & nước giải khát có đường từ 2027)',
+    domain: 'EXCISE',
+    effectiveDate: '2026-01-01',
+    status: 'ACTIVE',
+    summaryVi:
+      'Hiệu lực chung 01/01/2026: chỉ thu thuế TTĐB với điều hòa công suất trên 24.000 đến 90.000 BTU; riêng nước giải khát theo TCVN có hàm lượng đường > 5g/100ml bắt đầu chịu thuế suất 8% từ 01/01/2027.',
   },
 
   // ==================== E-INVOICE, TAX ADMIN, FCT, E-COMMERCE ====================
@@ -347,6 +438,78 @@ export const STATUTES_REGISTRY: Record<string, StatuteEntry> = {
     expiryDate: '2026-12-30',
     status: 'EXPIRING_SOON',
     summaryVi: 'Hiệu lực từ 27/06/2026 đến hết 30/12/2026; không kéo dài sang năm tài chính 2027.',
+  },
+  NQ_198_2025: {
+    id: 'NQ_198_2025',
+    code: 'Nghị quyết 198/2025/QH15',
+    titleVi: 'Cơ chế đặc biệt phát triển kinh tế tư nhân (Bãi bỏ lệ phí môn bài từ 01/01/2026)',
+    domain: 'TAX_ADMIN',
+    effectiveDate: '2026-01-01',
+    status: 'ACTIVE',
+    summaryVi:
+      'Khoản 7 Điều 10 chính thức chấm dứt thu, nộp lệ phí môn bài trên toàn quốc kể từ ngày 01/01/2026 đối với toàn bộ doanh nghiệp, tổ chức và hộ/cá nhân kinh doanh.',
+  },
+  NQ_63_2026: {
+    id: 'NQ_63_2026',
+    code: 'Nghị quyết 63/2026/QH16',
+    titleVi: 'Xử lý nợ lệ phí môn bài và tiền chậm nộp (21/11/2026 – 30/06/2028)',
+    domain: 'TAX_ADMIN',
+    effectiveDate: '2026-11-21',
+    expiryDate: '2028-06-30',
+    status: 'ACTIVE',
+    summaryVi:
+      'Tự động xóa nợ lệ phí môn bài & tiền chậm nộp (không cần NNT nộp hồ sơ) đối với NNT ngừng hoạt động chưa đóng MST (trạng thái 03) hoặc bỏ địa chỉ đăng ký (trạng thái 06) tính đến hết 23/10/2026.',
+  },
+  ND_252_2026: {
+    id: 'ND_252_2026',
+    code: 'Nghị định 252/2026/NĐ-CP',
+    titleVi: 'Hướng dẫn thi hành Luật Quản lý thuế 108/2025/QH15',
+    domain: 'TAX_ADMIN',
+    effectiveDate: '2026-07-01',
+    status: 'ACTIVE',
+    summaryVi:
+      'Ban hành ngày 30/06/2026: chuẩn hóa ngưỡng tạm hoãn xuất cảnh (DN nợ >= 500 triệu quá hạn > 120 ngày gồm cả chủ sở hữu hưởng lợi; HKD/cá nhân nợ >= 50 triệu quá hạn > 120 ngày), thời hạn đăng ký thuế 10 ngày làm việc & đối chiếu doanh thu TMĐT hàng tháng.',
+  },
+  ND_310_2025: {
+    id: 'ND_310_2025',
+    code: 'Nghị định 310/2025/NĐ-CP',
+    titleVi: 'Sửa đổi NĐ 125/2020/NĐ-CP về xử phạt VPHC thuế, hóa đơn (Từ 16/01/2026)',
+    domain: 'TAX_ADMIN',
+    effectiveDate: '2026-01-16',
+    status: 'ACTIVE',
+    summaryVi:
+      'Khai sai nhiều chỉ tiêu trong cùng một ngày chỉ bị xử phạt một lần ở khung phạt cao nhất (bỏ tình tiết tăng nặng nhiều lần cho nhóm thủ tục thuế), bổ sung trường hợp bất khả kháng và phân loại chi tiết vi phạm lập hóa đơn sai thời điểm.',
+  },
+  ND_291_2026: {
+    id: 'ND_291_2026',
+    code: 'Nghị định 291/2026/NĐ-CP',
+    titleVi: 'Sửa đổi NĐ 125/2020/NĐ-CP — Bổ sung Điều 19a trao đổi thông tin thuế quốc tế',
+    domain: 'TAX_ADMIN',
+    effectiveDate: '2026-07-21',
+    status: 'ACTIVE',
+    summaryVi:
+      'Hợp nhất tại VBHN 27/2026/VBHN-NĐ-BTC (27/08/2026): bổ sung Điều 19a chế tài xử phạt vi phạm nghĩa vụ cung cấp thông tin phục vụ trao đổi thông tin thuế quốc tế và đồng bộ nguyên tắc xử phạt.',
+  },
+  TT_154_2026: {
+    id: 'TT_154_2026',
+    code: 'Thông tư 154/2026/TT-BTC',
+    titleVi: 'Sửa đổi TT 80/2019/TT-BTC về thuế, hải quan thương mại biên giới',
+    domain: 'TAX_ADMIN',
+    effectiveDate: '2027-01-01',
+    status: 'ACTIVE',
+    summaryVi:
+      'Ban hành ngày 15/10/2026, hiệu lực 01/01/2027: quy định chặt chẽ hơn thủ tục hải quan, khai báo thuế hàng hóa cư dân biên giới vượt định mức và hóa đơn điện tử khi đưa vào lưu thông nội địa.',
+  },
+  TT_172_2026: {
+    id: 'TT_172_2026',
+    code: 'Thông tư 172/2026/TT-BTC',
+    titleVi: 'Mã số đơn vị có quan hệ với ngân sách trên nền tảng số (Thay TT 185/2015)',
+    domain: 'TAX_ADMIN',
+    effectiveDate: '2027-02-01',
+    status: 'ACTIVE',
+    replaces: ['TT_185_2015'],
+    summaryVi:
+      'Ban hành ngày 30/11/2026, hiệu lực 01/02/2027: số hóa toàn diện quy trình đăng ký, cấp và sử dụng mã số đơn vị có quan hệ với ngân sách.',
   },
 };
 

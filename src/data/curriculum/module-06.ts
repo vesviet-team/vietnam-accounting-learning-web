@@ -154,7 +154,7 @@ export const MODULE_6_LESSONS: DailyLesson[] = [
             totalVat: 5600000,
             totalPayment: 61600000,
             currency: 'VND',
-            legalNoteVi: 'Hóa đơn có mã của cơ quan thuế (MCCQT 34 ký tự). Giá trị trên 20 triệu đồng bắt buộc phải thanh toán bằng UNC ngân hàng.',
+            legalNoteVi: 'Hóa đơn có mã của cơ quan thuế (MCCQT 34 ký tự). Từ 01/07/2025 (Luật GTGT 48/2024/QH15 & NĐ 320/2025/NĐ-CP), giao dịch từ 5 triệu đồng trở lên bắt buộc phải thanh toán không dùng tiền mặt (ngưỡng lịch sử trước 01/07/2025 là từ 20 triệu đồng).',
             xmlPayload: `<?xml version="1.0" encoding="UTF-8"?>
 <HDon xmlns="http://laphoadon.gdt.gov.vn/2020/01">
   <DLHDon Id="HD00001245">

@@ -529,7 +529,10 @@ export const VoucherInspector: FC<VoucherInspectorProps> = ({ currentRegime }) =
                   >
                     <div className="font-bold flex items-center space-x-1 text-rose-700 dark:text-rose-300">
                       <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                      <span>Cảnh báo Vi phạm Thanh toán Tiền mặt &ge; 20 Triệu VNĐ</span>
+                      <span>
+                        Cảnh báo Vi phạm Thanh toán Tiền mặt &ge;{' '}
+                        {(nonCashCheck.threshold / 1_000_000).toLocaleString('vi-VN')} Triệu VNĐ
+                      </span>
                     </div>
                     <p className="text-[10px] leading-tight">{nonCashCheck.explanationVi}</p>
                   </div>

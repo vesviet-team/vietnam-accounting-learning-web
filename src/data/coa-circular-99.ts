@@ -5,7 +5,7 @@ import { AccountItem } from '@/types/coa';
  * - Ban hành ngày 27/10/2025 của Bộ Tài chính, hiệu lực từ 01/01/2026, thay thế Thông tư 200/2014/TT-BTC.
  * - Dataset ĐỘC LẬP (không derive từ COA_CIRCULAR_200) gồm 71 tài khoản cấp 1 theo Phụ lục II TT 99/2025/TT-BTC.
  * - So với TT 200: bỏ TK 142, 144, 223, 161, 441, 461, 466, 611, 631 (và nhiều tiểu khoản cấp 2);
- *   bổ sung TK 171, 215 (Tài sản sinh học), 244, 332, 357 và cấp 2 mới 2151-2153, 2295, 2414, 82112.
+ *   bổ sung TK 171, 215 (Tài sản sinh học), 244, 332, 357 và cấp 2 mới 1383, 2151-2153, 2295, 2414, 82112.
  *   TK 242 đổi tên thành "Chi phí chờ phân bổ" (tiếp nhận nội dung chi phí trả trước).
  * Nguồn tham khảo:
  * - Văn bản gốc: https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-99-2025-tt-btc-huong-dan-che-do-ke-toan-doanh-nghiep--187356
@@ -16,7 +16,7 @@ import { AccountItem } from '@/types/coa';
  * Ghi chú về cấp 2/cấp 3: TT 99/2025 quy định bắt buộc ít tiểu khoản hơn TT 200 và trao quyền cho doanh nghiệp
  * tự mở tài khoản cấp 2, cấp 3 theo quản trị nội bộ. Các tài khoản cấp 2 trong dataset này được giữ từ hệ thống
  * TT 200 cho các TK cấp 1 còn tồn tại trong TT 99 (phục vụ hạch toán chi tiết và các bài học trong ứng dụng),
- * cộng với các tiểu khoản mới của TT 99 (2151-2153, 2295, 2414, 82112).
+ * cộng với các tiểu khoản mới của TT 99 (1383, 2151-2153, 2295, 2414, 82112).
  */
 
 export interface Circular99Highlight {
@@ -73,6 +73,15 @@ export const CIRCULAR_99_KEY_HIGHLIGHTS: Circular99Highlight[] = [
     summaryVi:
       'Tích hợp khung pháp lý cho chứng từ điện tử, chữ ký số trong toàn bộ chu trình kế toán và bổ sung quy định bắt buộc về thiết lập hệ thống kiểm soát nội bộ, phân tách nhiệm vụ lập - duyệt - ghi sổ.',
     statutoryBasis: 'Thông tư 99/2025/TT-BTC Quy định về Chứng từ, Sổ kế toán & Kiểm soát nội bộ',
+  },
+  {
+    id: 'tt99-no-major-repair-accrual',
+    titleVi: 'Bỏ trích trước sửa chữa lớn TSCĐ, bổ sung TK 1383 & đối soát chênh lệch Kế toán–Thuế',
+    effectiveDate: '01/01/2026',
+    replacedCircular: 'Thông tư 200/2014/TT-BTC',
+    summaryVi:
+      'Khoản 4 Điều 30 TT 99/2025 bỏ cơ chế trích trước chi phí sửa chữa lớn TSCĐ (dừng trích trước từ 01/01/2026, ghi nhận theo thực tế qua TK 2414/242); bổ sung TK 1383 (Thuế TTĐB hàng nhập khẩu) và yêu cầu lập sổ theo dõi chênh lệch tạm thời Kế toán–Thuế khi khóa sổ BCTC 2026 lần đầu.',
+    statutoryBasis: 'Thông tư 99/2025/TT-BTC Khoản 4 Điều 30 & Phụ lục II',
   },
 ];
 
@@ -350,6 +359,16 @@ export const COA_CIRCULAR_99: AccountItem[] = [
     regimes: ['CIRCULAR_99'],
     normalBalance: 'DEBIT',
     description: 'Giá trị tài sản thiếu hụt phát hiện khi kiểm kê chưa xác định rõ nguyên nhân.',
+    parentCode: '138',
+    level: 2,
+  },
+  {
+    code: '1383',
+    nameVi: 'Thuế tiêu thụ đặc biệt của hàng nhập khẩu',
+    category: 'ASSET',
+    regimes: ['CIRCULAR_99'],
+    normalBalance: 'DEBIT',
+    description: 'Tài khoản cấp 2 bổ sung theo TT 99/2025/TT-BTC dùng để phản ánh số thuế tiêu thụ đặc biệt của hàng nhập khẩu được hoàn lại hoặc khấu trừ theo quy định (kết hợp Luật Thuế TTĐB 66/2025/QH15).',
     parentCode: '138',
     level: 2,
   },
@@ -976,7 +995,7 @@ export const COA_CIRCULAR_99: AccountItem[] = [
     category: 'LIABILITY',
     regimes: ['CIRCULAR_99'],
     normalBalance: 'BOTH',
-    description: 'Thuế môn bài, thuế bảo vệ môi trường và các loại thuế phụ khác.',
+    description: 'Thuế bảo vệ môi trường và các loại thuế khác (Lưu ý: lệ phí môn bài đã bãi bỏ từ 01/01/2026 theo Khoản 7 Điều 10 NQ 198/2025/QH15; nợ cũ NNT trạng thái 03/06 đến 23/10/2026 được tự động xóa theo NQ 63/2026/QH16).',
     parentCode: '333',
     level: 2,
   },

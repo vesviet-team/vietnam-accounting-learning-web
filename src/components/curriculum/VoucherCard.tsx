@@ -397,11 +397,11 @@ const BankTransferVisual: FC<{ unc: BankTransferData }> = ({ unc }) => {
         </div>
       </div>
 
-      {/* Non-cash >=20M reminder */}
+      {/* Non-cash >=5M (2025-07-01+) / >=20M legacy reminder */}
       {unc.isNonCashRuleApplicable && (
         <div className="p-2.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg text-[11px] text-blue-900 dark:text-blue-200 flex items-center space-x-2">
           <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
-          <span>Chứng từ thanh toán không dùng tiền mặt bắt buộc cho giao dịch &ge; 20.000.000 VNĐ (TT 69/2025 (thay TT 219/2013)).</span>
+          <span>Chứng từ thanh toán không dùng tiền mặt bắt buộc cho giao dịch &ge; 5.000.000 VNĐ từ 01/07/2025 theo Luật GTGT 48/2024/QH15, NĐ 181/2025 &amp; TT 69/2025/TT-BTC (ngưỡng lịch sử trước 01/07/2025 là &ge; 20.000.000 VNĐ).</span>
         </div>
       )}
 

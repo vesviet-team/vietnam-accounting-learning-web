@@ -106,9 +106,6 @@ export function calculateEcommerceSellerTaxObligation(
   if (totalGrossRevenue > HOUSEHOLD_BUSINESS_TAX_CODE_THRESHOLD && !sellerInfo.taxCode) {
     discrepancies.push(`Hộ kinh doanh doanh thu > 1 tỷ VNĐ/năm bắt buộc đăng ký mã số thuế (NĐ 141/2026/NĐ-CP sửa đổi NĐ 68/2026/NĐ-CP, áp dụng từ kỳ tính thuế 2026)`);
   }
-  if (totalGrossRevenue > 100_000_000 && sellerInfo.type === 'HOUSEHOLD_BUSINESS' && !sellerInfo.taxCode) {
-    discrepancies.push('Hộ kinh doanh doanh thu > 100 triệu VNĐ/năm khuyến khích đăng ký MST');
-  }
 
   // Check invoice compliance
   const transactionsWithoutInvoice = platformTransactions.filter((t) => !t.invoiceNumber);
@@ -118,7 +115,7 @@ export function calculateEcommerceSellerTaxObligation(
 
   // Enterprise transactions: self-declare CIT
   // CORRECTED: CIT KHÔNG BAO GIỜ được tính theo % doanh thu. CIT = thu nhập chịu thuế (lợi nhuận
-  // sau điều chỉnh Chỉ tiêu B4) x 20% theo Luật Thuế TNDN 67/2025 & TT 78/2014/TT-BTC (sửa đổi TT 96/2015).
+  // sau điều chỉnh Chỉ tiêu B4) x 20% theo Luật Thuế TNDN 67/2025, NĐ 320/2025/NĐ-CP & TT 20/2026/TT-BTC.
   // Doanh thu TMĐT chỉ là dữ liệu đối chiếu; nếu không cung cấp thu nhập chịu thuế (hoặc không có
   // giao dịch doanh nghiệp trên sàn) thì CIT = 0 (không suy diễn từ doanh thu).
   const hasEnterpriseActivity = enterpriseTransactions.length > 0;

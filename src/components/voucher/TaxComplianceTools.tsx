@@ -36,6 +36,8 @@ import {
   evaluateVatReductionWindow,
   calculateForeignContractorTax,
   PIT_5_BRACKETS_2026,
+  getRegionalMinimumWage,
+  type WageRegion,
 } from '@/services/tax/tax-guardrails';
 import { EducationalDisclaimerBanner } from '@/components/common/EducationalDisclaimerBanner';
 
@@ -619,15 +621,19 @@ type TaxToolKey = 'ecommerce' | 'rd' | 'pit' | 'cit' | 'vat' | 'fct';
 const PitGrossToNetCalculator: FC = () => {
   const [grossSalary, setGrossSalary] = useState('30000000');
   const [dependents, setDependents] = useState('1');
-  const [periodDate, setPeriodDate] = useState<'2026-03-01' | '2026-07-01'>('2026-07-01');
-  const [regionalMinWage, setRegionalMinWage] = useState('4960000');
+  const [periodDate, setPeriodDate] = useState<'2026-03-01' | '2026-07-01' | '2027-01-01'>('2026-07-01');
+  const [wageRegion, setWageRegion] = useState<WageRegion>('I');
+
+  const regionWageInfo = useMemo(
+    () => getRegionalMinimumWage(wageRegion, periodDate),
+    [wageRegion, periodDate]
+  );
 
   const computed = useMemo(() => {
     const gross = parseAmount(grossSalary);
     const deps = parseAmount(dependents);
-    const minWage = parseAmount(regionalMinWage);
-    if ([gross, deps, minWage].some((n) => Number.isNaN(n))) {
-      return { error: 'Thu nhập và mức lương tối thiểu phải là số không âm hợp lệ.' };
+    if (Number.isNaN(gross) || Number.isNaN(deps)) {
+      return { error: 'Thu nhập và số người phụ thuộc phải là số không âm hợp lệ.' };
     }
     if (gross === 0) return { empty: true as const };
     return {
@@ -635,10 +641,10 @@ const PitGrossToNetCalculator: FC = () => {
         monthlyGrossSalary: gross,
         dependents: deps,
         asOfDate: periodDate,
-        regionalMinWage: minWage || 4_960_000,
+        wageRegion,
       }),
     };
-  }, [grossSalary, dependents, periodDate, regionalMinWage]);
+  }, [grossSalary, dependents, periodDate, wageRegion]);
 
   return (
     <div className="space-y-5" data-testid="pit-calculator">
@@ -646,7 +652,7 @@ const PitGrossToNetCalculator: FC = () => {
         <div className="flex items-center space-x-2">
           <Wallet className="w-4 h-4 text-emerald-600" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            Tính Lương Gross &rarr; Net &amp; Thuế TNCN 5 Bậc (Luật 109/2025 &amp; NQ 110/2025)
+            Tính Lương Gross &rarr; Net &amp; Thuế TNCN 5 Bậc (Luật 109/2025 &amp; NĐ 399/2026)
           </h3>
         </div>
 
@@ -661,28 +667,44 @@ const PitGrossToNetCalculator: FC = () => {
             label="Số người phụ thuộc"
             value={dependents}
             onChange={setDependents}
-            hint="6.200.000đ/người/tháng (cả năm 2026)"
+            hint="6.200.000đ/người/tháng (cả năm 2026–2027)"
           />
           <label className="block space-y-1">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Giai đoạn BHXH (Mức tham chiếu)
+              Giai đoạn BHXH &amp; LTTV
             </span>
             <select
               data-testid="pit-period-select"
               value={periodDate}
-              onChange={(e) => setPeriodDate(e.target.value as '2026-03-01' | '2026-07-01')}
+              onChange={(e) =>
+                setPeriodDate(e.target.value as '2026-03-01' | '2026-07-01' | '2027-01-01')
+              }
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100"
             >
-              <option value="2026-07-01">Từ 01/07/2026 (2.530.000đ — NĐ 161/2026)</option>
-              <option value="2026-03-01">01/01–30/06/2026 (2.340.000đ)</option>
+              <option value="2026-07-01">01/07–31/12/2026 (MTC 2,53tr NĐ 161 · LTTV NĐ 293/2025)</option>
+              <option value="2027-01-01">Từ 01/01/2027 (MTC 2,53tr · LTTV mới NĐ 399/2026)</option>
+              <option value="2026-03-01">01/01–30/06/2026 (MTC 2,34tr · LTTV NĐ 293/2025)</option>
             </select>
           </label>
-          <FieldInput
-            label="Lương tối thiểu vùng (VNĐ)"
-            value={regionalMinWage}
-            onChange={setRegionalMinWage}
-            hint="Tính trần BHTN 20× (Vùng I: 4.960.000đ)"
-          />
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Vùng lương tối thiểu (BHTN)
+            </span>
+            <select
+              data-testid="pit-region-select"
+              value={wageRegion}
+              onChange={(e) => setWageRegion(e.target.value as WageRegion)}
+              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100"
+            >
+              <option value="I">Vùng I ({formatVnd(getRegionalMinimumWage('I', periodDate).monthlyMinWage)})</option>
+              <option value="II">Vùng II ({formatVnd(getRegionalMinimumWage('II', periodDate).monthlyMinWage)})</option>
+              <option value="III">Vùng III ({formatVnd(getRegionalMinimumWage('III', periodDate).monthlyMinWage)})</option>
+              <option value="IV">Vùng IV ({formatVnd(getRegionalMinimumWage('IV', periodDate).monthlyMinWage)})</option>
+            </select>
+            <span className="block text-[11px] text-slate-400">
+              Trần BHTN 20× = {formatVnd(regionWageInfo.bhtnCap)} · Trần TCTN 5× = {formatVnd(regionWageInfo.maxUnemploymentBenefit)}
+            </span>
+          </label>
         </div>
       </div>
 
@@ -696,9 +718,14 @@ const PitGrossToNetCalculator: FC = () => {
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
           <div className="grid grid-cols-1 gap-2">
             <ResultRow
-              label={`BHXH/BHYT/BHTN NLĐ đóng (10,5% · Trần 20× MTC = ${formatVnd(computed.result.bhxhBhytCap)})`}
+              label={`BHXH/BHYT/BHTN NLĐ đóng (10,5% · Trần BHXH/BHYT 20× MTC = ${formatVnd(computed.result.bhxhBhytCap)})`}
               value={formatVnd(computed.result.employeeInsuranceTotal)}
               testId="pit-employee-insurance"
+            />
+            <ResultRow
+              label={`Trần lương đóng BHTN 20× Vùng ${computed.result.wageRegion} (Trần hưởng TCTN 5× = ${formatVnd(computed.result.maxUnemploymentBenefit)})`}
+              value={formatVnd(computed.result.bhtnCap)}
+              testId="pit-bhtn-cap"
             />
             <ResultRow
               label={`Tổng giảm trừ gia cảnh (15,5tr bản thân + ${computed.result.dependents} NPT × 6,2tr)`}
@@ -768,6 +795,8 @@ const TieredCitCalculator: FC = () => {
   const [annualRevenue, setAnnualRevenue] = useState('8000000000');
   const [taxableIncome, setTaxableIncome] = useState('1000000000');
   const [taxYear, setTaxYear] = useState('2026');
+  const [isNewlyEstablishedSme3YrExempt, setIsNewlyEstablishedSme3YrExempt] = useState(false);
+  const [isFormedBySplitExceeding10B, setIsFormedBySplitExceeding10B] = useState(false);
 
   const computed = useMemo(() => {
     const rev = parseAmount(annualRevenue);
@@ -781,9 +810,11 @@ const TieredCitCalculator: FC = () => {
         annualRevenue: rev,
         taxableIncome: inc,
         taxYear: yr,
+        isNewlyEstablishedSme3YrExempt,
+        isFormedBySplitExceeding10B,
       }),
     };
-  }, [annualRevenue, taxableIncome, taxYear]);
+  }, [annualRevenue, taxableIncome, taxYear, isNewlyEstablishedSme3YrExempt, isFormedBySplitExceeding10B]);
 
   return (
     <div className="space-y-5" data-testid="cit-tiered-calculator">
@@ -791,7 +822,7 @@ const TieredCitCalculator: FC = () => {
         <div className="flex items-center space-x-2">
           <Building2 className="w-4 h-4 text-blue-600" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            Thuế TNDN Phân Bậc (15% / 17% / 20%) &amp; Giảm 30% NĐ 398/2026/NĐ-CP
+            Thuế TNDN Phân Bậc (15% / 17% / 20%), NĐ 398/2026 &amp; Luật 33/2026/QH16
           </h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -808,7 +839,7 @@ const TieredCitCalculator: FC = () => {
           />
           <label className="block space-y-1">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Kỳ tính thuế (NĐ 398/2026)
+              Kỳ tính thuế (NĐ 398/2026 &amp; Luật 33/2026)
             </span>
             <select
               data-testid="cit-year-select"
@@ -817,9 +848,36 @@ const TieredCitCalculator: FC = () => {
               className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100"
             >
               <option value="2026">Năm 2026 (áp dụng giảm 30% nếu DT ≤ 10 tỷ)</option>
-              <option value="2027">Năm 2027 (áp dụng giảm 30% nếu DT ≤ 10 tỷ)</option>
+              <option value="2027">Năm 2027 (giảm 30% + hiệu lực Luật 33/2026)</option>
               <option value="2028">Năm 2028 (hết hiệu lực NĐ 398/2026)</option>
             </select>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <label className="flex items-start space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="cit-newly-established-sme"
+              checked={isNewlyEstablishedSme3YrExempt}
+              onChange={(e) => setIsNewlyEstablishedSme3YrExempt(e.target.checked)}
+              className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            />
+            <span>
+              DNNVV thành lập mới trong 3 năm đầu (Miễn thuế TNDN — Luật 33/2026/QH16 &amp; NQ 198/2025)
+            </span>
+          </label>
+          <label className="flex items-start space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="cit-post-split-over-10b"
+              checked={isFormedBySplitExceeding10B}
+              onChange={(e) => setIsFormedBySplitExceeding10B(e.target.checked)}
+              className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            />
+            <span>
+              DN hình thành từ chia/tách sau NQ 43/2026 có tổng DT &gt; 10 tỷ (Loại quyền giảm 30% — NĐ 398/2026)
+            </span>
           </label>
         </div>
       </div>
@@ -865,6 +923,15 @@ const TieredCitCalculator: FC = () => {
           >
             {computed.result.smeReduction.explanationVi}
           </div>
+
+          {computed.result.law33NoteVi && (
+            <div
+              data-testid="cit-law33-note"
+              className="p-3 rounded-lg border bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200"
+            >
+              {computed.result.law33NoteVi}
+            </div>
+          )}
 
           <StatutoryBasisNote text={computed.result.statutoryBasis} testId="cit-basis" />
         </div>
@@ -1118,10 +1185,32 @@ export const TaxComplianceTools: FC = () => {
           NĐ 398/2026, GTGT 8% &rarr; 10% mốc 2027 và Thuế Nhà thầu TT 89/2026.
         </p>
         <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/70">
-          Chuẩn áp dụng 2026–2027: Thông tư 99/2025, Thông tư 58/2026, Luật GTGT 48/2024, Luật TNDN 67/2025 (NĐ 320/2025 &amp; TT 20/2026), Luật TNCN 109/2025 (NQ 110/2025 &amp; TT 87/2026), Luật BHXH 41/2024 (NĐ 161/2026), NĐ 398/2026, NĐ 174/2025, TT 89/2026.
+          Chuẩn áp dụng 2026–2027: Thông tư 99/2025, Thông tư 58/2026, Thông tư 118/2026 (IFRS), Thông tư 152/2025 (HKD), Luật GTGT 48/2024, Luật TNDN 67/2025 (NĐ 320/2025 &amp; TT 20/2026), Luật 33/2026/QH16, Luật TNCN 109/2025 (NQ 110/2025 &amp; TT 87/2026), Luật BHXH 41/2024 (NĐ 161/2026), NĐ 293/2025 &rarr; NĐ 399/2026, Luật Việc làm 74/2025, NĐ 252/2026, NĐ 398/2026, NĐ 174/2025, TT 89/2026.
         </p>
 
         <EducationalDisclaimerBanner />
+
+        {/* 2026 -> 2027 Year-End & New-Year Rollover Compliance Radar */}
+        <div
+          data-testid="rollover-2027-radar"
+          className="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-1.5 text-xs text-amber-950 dark:text-amber-100"
+        >
+          <div className="flex items-center space-x-2 font-bold">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>Radar Chuyển Giao Pháp Lý 30–31/12/2026 &rarr; 01/01/2027</span>
+          </div>
+          <ul className="list-disc pl-5 space-y-1 text-[11px] leading-relaxed">
+            <li>
+              <strong>30/12/2026:</strong> Hết hạn gia hạn nộp thuế theo <strong>NĐ 245/2026/NĐ-CP</strong> (không kéo dài sang 2027).
+            </li>
+            <li>
+              <strong>31/12/2026:</strong> Hạn chót nộp tờ khai &amp; nộp <strong>QDMTT 15%</strong> kỳ 2025 (NĐ 236/2025/NĐ-CP); kết thúc cửa sổ giảm 2% <strong>GTGT 8%</strong> (NĐ 174/2025/NĐ-CP) &rarr; về 10% từ 01/01/2027 nếu chưa có văn bản gia hạn.
+            </li>
+            <li>
+              <strong>01/01/2027:</strong> Hiệu lực <strong>Luật 33/2026/QH16</strong> (miễn TNDN 3 năm DNNVV mới, chọn % DT &le; 10 tỷ), <strong>NĐ 399/2026/NĐ-CP</strong> (LTTV Vùng I 5,70tr / trần BHTN 114tr), <strong>Luật TTĐB 66/2025/QH15</strong> (nước giải khát có đường &gt; 5g/100ml áp 8%), <strong>TT 118/2026/TT-BTC</strong> (IFRS tự nguyện tại Trung tâm tài chính quốc tế), <strong>TT 101/2026/TT-BTC</strong> (Chứng chỉ Kế toán trưởng), và lập <strong>BCTC 2026 lần đầu theo TT 99/2025/TT-BTC</strong> (bỏ trích trước sửa chữa lớn TSCĐ).
+            </li>
+          </ul>
+        </div>
 
         {/* Tool switcher */}
         <div className="flex flex-wrap items-center gap-2 pt-1">

@@ -577,7 +577,7 @@ export const LessonReader: FC<LessonReaderProps> = ({
               </div>
 
               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400">
-                <strong>Đối chiếu văn bản pháp luật:</strong> Nội dung bài giảng đối chiếu song song quy định hiện hành (Thông tư 200/2014/TT-BTC, Thông tư 133/2016/TT-BTC, Thông tư 219/2013/TT-BTC, Thông tư 78/2014/TT-BTC) cùng các lộ trình cập nhật (Thông tư 99/2025/TT-BTC, Thông tư 69/2025/TT-BTC, Thông tư 20/2026/TT-BTC).
+                <strong>Đối chiếu văn bản pháp luật:</strong> Nội dung bài giảng áp dụng quy định hiện hành 2026–2027 (Thông tư 99/2025/TT-BTC, Thông tư 133/2016/TT-BTC, Thông tư 58/2026/TT-BTC, Thông tư 69/2025/TT-BTC, Thông tư 20/2026/TT-BTC) và đối chiếu song song với văn bản lịch sử đã được thay thế (Thông tư 200/2014/TT-BTC, Thông tư 219/2013/TT-BTC, Thông tư 78/2014/TT-BTC).
               </div>
             </div>
           )}

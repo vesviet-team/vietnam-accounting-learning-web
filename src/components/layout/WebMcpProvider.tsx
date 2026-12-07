@@ -191,6 +191,15 @@ export function buildWebMcpTools(
         currentRegime,
         activeTab,
         supportedCirculars: SUPPORTED_CIRCULARS,
+        statutorySnapshotDate: '2026-12-04',
+        upcoming2027Statutes: [
+          'LAW_33_2026_TAX',
+          'ND_399_2026',
+          'TT_118_2026',
+          'TT_101_2026',
+          'LAW_66_2025_SCT',
+          'TT_154_2026',
+        ],
       }),
     },
   ];
